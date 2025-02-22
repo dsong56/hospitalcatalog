@@ -36,10 +36,10 @@
         const userNameSpan = document.getElementById('user-name');
 
         async function handleLogin() {
-            account.createOAuth2Session(
+            await account.createOAuth2Session(
                 'google',
-                'localhost:8000/medicalequipment/success',
-                'localhost:8000/medicalequipment/fail'
+                'http://localhost:8000/medicalequipment/success',
+                'http://localhost:8000/medicalequipment/fail'
             );
         }
 
