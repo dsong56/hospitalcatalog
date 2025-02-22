@@ -9,8 +9,8 @@ class SortForm(forms.Form):
             ('LOC', 'Sort by nearest'),
         ],
     )
-    latitude = forms.DecimalField()
-    longitude = forms.DecimalField()
+    latitude = forms.FloatField()
+    longitude = forms.FloatField()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -19,7 +19,7 @@ class SortForm(forms.Form):
             self.fields['longitude'].required = True
 
 class LocationForm(forms.Form):
-    latitude = forms.DecimalField()
-    longitude = forms.DecimalField()
+    latitude = forms.FloatField()
+    longitude = forms.FloatField()
 
 

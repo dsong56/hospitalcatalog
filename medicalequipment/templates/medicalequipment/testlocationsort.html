@@ -1,4 +1,13 @@
 <p>Location: ({{ latitude }}, {{ longitude }})</p>
+
+<ul>
+    {% for item, distance in equipment %}
+    <li>
+        ID: {{ item.id }}, Type: {{ item.type }}, Distance: {{ distance }}
+    </li>
+    {% endfor %}
+</ul>
+
 {% csrf_token %}
 <!-- <form action="{% url 'medicalequipment:testlocationsort' %}" method="post">
     {% csrf_token %}
