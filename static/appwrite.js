@@ -1,5 +1,5 @@
 // src/appwrite.js
-import { Client, Account, OAuthProvider } from 'medicalequipment/static/appwrite'
+import { Client, Account, OAuthProvider } from 'static/appwrite'
 
 const client = new Client()
 client
