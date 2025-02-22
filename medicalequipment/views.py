@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 def testlocationsort(request):
     # TODO: Change this to put parameters in the url, rather than having sessions
     # TODO: Add real models!!!
+    # Known Bug: Sometimes you have to refresh to get location
     item1 = TestEquipment(1, "Stethoscope", Point(38.04611330536238, -78.50676903179848)) # at JPJ
     item2 = TestEquipment(2, "Stretcher", Point(38.03179626640802, -78.51076006931363)) # at Rice hall
     item3 = TestEquipment(3, "DINAMAP", Point(38.03153699957678, -78.49849811586492)) # at Hospital
