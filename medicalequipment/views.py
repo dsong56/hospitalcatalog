@@ -25,20 +25,15 @@ def login_view(request):
         form = AuthenticationForm()
     return render(request, 'login.html', {'form': form})
 
-def oauth_callback(request):
-    if request.user.is_authenticated:
-        user_profile = request.user.profile 
 
-        if user_profile.role == 'librarian':
-            return redirect('librarian_dashboard')
-        elif user_profile.role == 'patron':
-            return redirect('patron_dashboard')
-        else:
-            messages.error(request, "Role not set for the user.")
-            return redirect('home')
-    else:
-        messages.error(request, "Authentication failed. Please try again.")
-        return redirect('login')
+def oauth_callback(request):
+    user = request.user
+    if user.is_authenticated:
+        if user.role == "librarian":
+            return redirect("librarian_dashboard")
+        return redirect("patron_dashboard")
+    return redirect("login")
+
 
 def librarian_dashboard(request):
     return render(request, 'librarian_dashboard.html')
