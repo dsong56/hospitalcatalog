@@ -1,0 +1,30 @@
+<h1>Equipment List</h1>
+
+<form method="get">
+    <input type="text" name="search" placeholder="Search equipment..." value="{{ request.GET.search }}">
+    
+    <select name="department">
+        <option value="">All Departments</option>
+        {% for department in departments %}
+            <option value="{{ department.id }}" {% if request.GET.department == department.id|stringformat:"s" %}selected{% endif %}>
+                {{ department.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <input type="text" name="location" placeholder="Enter location..." value="{{ request.GET.location }}">
+
+    <button type="submit">Search</button>
+</form>
+
+<ul>
+    {% for equipment in equipments %}
+        <li>
+            {{ equipment.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
+        </li>
+    {% empty %}
+        <li>No equipment found.</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'equipment_create' %}">Add New Equipment</a>
