@@ -32,3 +32,11 @@ def testlocationsort(request):
     location = Point(latitude, longitude)
     sorted_equipment = sort_equipment_by_distance(location, equipment)
     return render(request, 'medicalequipment/testlocationsort.html', {'latitude':latitude, 'longitude':longitude, 'equipment': sorted_equipment})
+def medicalequipment(request):
+    return render(request, "medicalEquipment.html");
+
+def success(request):
+    return render(request, "success.html");
+
+def fail(request):
+    return render(request, "fail.html");
