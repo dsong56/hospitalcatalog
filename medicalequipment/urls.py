@@ -39,6 +39,7 @@ from .views import medicalequipment, success, fail
 
 urlpatterns = [
     path('medicalequipment/', medicalequipment, name='medicalequipment'),
+    path('accounts/', include('allauth.urls')),
     path('admin/', admin.site.urls),
     path('medicalequipment/fail', fail, name='fail'),
     path('medicalequipment/success', success, name='success'),
