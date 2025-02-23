@@ -9,17 +9,11 @@
 </ul>
 
 {% csrf_token %}
-<!-- <form action="{% url 'medicalequipment:testlocationsort' %}" method="post">
-    {% csrf_token %}
-    {{ form }}
-    <input type="submit" value="Submit">
-</form> -->
-
 {% load static %}
 <script src="{% static 'jquery-3.7.1.js' %}"></script>
 <script>
     const findLoc = () => {
-        var URL = "{% url 'medicalequipment:testlocationsort' %}"
+        var URL = "{% url 'testlocationsort' %}"
         var csrf_token = "{{ csrf_token }}"
         const success = (position) => {
             console.log("transferring location...")
