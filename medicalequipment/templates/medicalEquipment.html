@@ -1,6 +1,4 @@
 <!DOCTYPE html>
-
-<base href=".">
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -15,20 +13,16 @@
         <p>Welcome, <span id="user-name"></span>!</p>
         <button id="logout-btn">Logout</button>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/appwrite@16.1.0"></script>
     <script>
         const { Client } = Appwrite;
-    </script>
 
-    <script type="module">
         const client = new Client();
         client.setProject('67ba25e1003d5786d1a5');
         client.setEndpoint('https://cloud.appwrite.io/v1');
 
-        const account = new Appwrite.Account(client)
-        const databases = new Appwrite.Databases(client)
-
-
+        const account = new Appwrite.Account(client);
         const loginBtn = document.getElementById('login-btn');
         const logoutBtn = document.getElementById('logout-btn');
         const profileScreen = document.getElementById('profile-screen');
@@ -38,8 +32,8 @@
         async function handleLogin() {
             await account.createOAuth2Session(
                 'google',
-                'http://localhost:8000/medicalequipment/success',
-                'http://localhost:8000/medicalequipment/fail'
+                'http://localhost:8000/medicalequipment/oauth/callback',
+                'http://localhost:8000/medicalequipment/oauth/fail'
             );
         }
 
