@@ -36,7 +36,11 @@ SITE_ID = 3
 ACCOUNT_EMAIL_REQUIRED = True
 
 # LOGIN_REDIRECT_URL = '/medicalequipment/success'
-LOGIN_REDIRECT_URL = '/role-redirect/'
+LOGIN_REDIRECT_URL = '/role-redirect/'  # ✅ Or change to your desired landing page
+LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNT_SIGNUP_REDIRECT_URL = '/role-redirect/'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
 INSTALLED_APPS = [
