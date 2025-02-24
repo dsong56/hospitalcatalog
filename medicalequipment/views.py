@@ -13,6 +13,18 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 from django.contrib.auth.models import Group
+from django.shortcuts import render, HttpResponseRedirect, redirect
+from django.urls import reverse
+from . import forms
+from .models import UsageHistory, MedicalEquipment
+from .utils import TestEquipment, Point, sort_equipment_by_distance
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.models import Group
+from django.shortcuts import render, redirect
+from .forms import UsageHistoryForm
+import logging
+
 
 
 
@@ -103,3 +115,45 @@ def role_based_redirect(request):
         request.user.groups.add(patron_group)
         print(f"User {request.user.username} auto-added to Patron group (Fallback)")
         return redirect('patron_dashboard')
+
+def is_patron(user):
+    if user.groups.filter(name="Patron").exists():
+        return True
+    raise PermissionDenied
+
+@login_required
+@user_passes_test(is_patron)
+def patron_dashboard(request):
+    return render(request, "medicalequipment/patron_dashboard.html", {
+        'user': request.user
+    })
+
+# ✅ Add Equipment Usage
+@login_required
+@user_passes_test(is_patron)
+def add_usage(request):
+    if request.method == 'POST':
+        form = forms.UsageHistoryForm(request.POST)
+        if form.is_valid():
+            usage = form.save(commit=False)
+            usage.user = request.user
+            usage.save()
+            return redirect('view_usage')
+    else:
+        form = forms.UsageHistoryForm()
+    return render(request, 'add_usage.html', {'form': form})
+
+# ✅ View Equipment Usage History
+@login_required
+@user_passes_test(is_patron)
+def view_usage(request):
+    usage_history = UsageHistory.objects.filter(user=request.user).order_by('-start_time')
+    return render(request, 'view_usage.html', {'usage_history': usage_history})
+
+@login_required
+def patron_dashboard(request):
+    usage_history = UsageHistory.objects.filter(user=request.user)
+    return render(request, "medicalequipment/patron_dashboard.html", {
+        'user': request.user,
+        'usage_history': usage_history
+    })

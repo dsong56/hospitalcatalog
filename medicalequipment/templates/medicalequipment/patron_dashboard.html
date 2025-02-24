@@ -1,14 +1,31 @@
 {% extends "base.html" %}
 
-{% block content %}
-<div class="container mt-4">
-    {% if user.is_authenticated %}
-    <h1>Welcome, {{ user.username }}!</h1>
-    <p>You are logged in as a Patron.</p>
-    {% else %}
-    <h1>Welcome, Guest!</h1>
-    <p>Please log in to access the Patron Dashboard.</p>
-    {% endif %}
+{% block title %}Patron Dashboard{% endblock %}
 
+{% block content %}
+<div class="container">
+    <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+    <p>You are logged in as a Patron.</p>
+
+    <!-- ✅ Add Usage Button -->
+    <a href="{% url 'add_usage' %}" class="btn btn-primary">Add Equipment Usage</a>
+
+    <!-- 📋 Existing Content (if any) -->
+    <div class="mt-4">
+        <h3>Your Recent Equipment Usage</h3>
+        {% if usage_history %}
+            <ul class="list-group">
+                {% for usage in usage_history %}
+                    <li class="list-group-item">
+                        <strong>{{ usage.equipment.name }}</strong><br>
+                        Start Time: {{ usage.start_time }}<br>
+                        End Time: {{ usage.end_time }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No usage history found.</p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

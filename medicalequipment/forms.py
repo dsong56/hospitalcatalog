@@ -1,5 +1,6 @@
 from django import forms
-from django.db import models
+from .models import UsageHistory, MedicalEquipment
+from .models import UsageHistory
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -22,4 +23,12 @@ class LocationForm(forms.Form):
     latitude = forms.FloatField()
     longitude = forms.FloatField()
 
-
+class UsageHistoryForm(forms.ModelForm):
+    class Meta:
+        model = UsageHistory
+        fields = ['equipment', 'start_time', 'end_time']
+        widgets = {
+            'equipment': forms.Select(attrs={'class': 'form-control', 'id': 'id_equipment'}),
+            'start_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_start_time', 'type': 'datetime-local'}),
+            'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_end_time', 'type': 'datetime-local'}),
+        }
