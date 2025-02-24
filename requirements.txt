@@ -9,3 +9,4 @@ django-allauth>=0.57.0
 djangorestframework-simplejwt>=5.2.2
 requests>=2.32.3
 cffi>=1.12
+cryptography>=44.0.1
