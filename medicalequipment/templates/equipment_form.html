@@ -1,7 +1,0 @@
-<h1>{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
-</form>
-<a href="{% url 'equipment_list' %}">Cancel</a>

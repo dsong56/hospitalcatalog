@@ -59,7 +59,6 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-    'medicalequipment',
 ]
 
 AUTHENTICATION_BACKENDS = (
