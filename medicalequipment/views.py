@@ -4,6 +4,11 @@ from . import forms
 from .utils import TestEquipment, Point, sort_equipment_by_distance
 import logging
 logger = logging.getLogger(__name__)
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import render
+from django.core.exceptions import PermissionDenied
+
 
 # Create your views here.
 
@@ -53,3 +58,38 @@ def success(request):
 
 def fail(request):
     return render(request, "fail.html");
+
+
+def is_librarian(user):
+    if user.groups.filter(name="Librarian").exists():
+        return True
+    raise PermissionDenied
+
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
+def librarian_dashboard(request):
+    return render(request, "medicalequipment/librarian_dashboard.html")
+
+
+def is_patron(user):
+    if user.groups.filter(name="Patron").exists():
+        return True
+    raise PermissionDenied
+
+@login_required
+@user_passes_test(is_patron, login_url='/role-redirect/')
+def patron_dashboard(request):
+    return render(request, "medicalequipment/patron_dashboard.html")
+
+
+@login_required
+def role_based_redirect(request):
+    if not request.user.is_authenticated:
+        return redirect('account_login')
+
+    if request.user.groups.filter(name="Librarian").exists():
+        return redirect("librarian_dashboard")
+    elif request.user.groups.filter(name="Patron").exists():
+        return redirect("patron_dashboard")
+    else:
+        return redirect('medicalequipment')

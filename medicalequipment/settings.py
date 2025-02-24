@@ -35,7 +35,8 @@ SITE_ID = 3
 
 ACCOUNT_EMAIL_REQUIRED = True
 
-LOGIN_REDIRECT_URL = '/medicalequipment/success'
+# LOGIN_REDIRECT_URL = '/medicalequipment/success'
+LOGIN_REDIRECT_URL = '/role-redirect/'
 
 
 INSTALLED_APPS = [
@@ -73,7 +74,8 @@ ROOT_URLCONF = 'medicalequipment.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / "medicalequipment/templates"],
+        # 'DIRS': [BASE_DIR / "medicalequipment/templates"],
+        'DIRS': [BASE_DIR / "medicalequipment" / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

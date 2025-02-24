@@ -17,7 +17,7 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
-from .views import medicalequipment, success, fail, testlocationsort
+from .views import medicalequipment, success, fail, testlocationsort, role_based_redirect, patron_dashboard, librarian_dashboard
 
 urlpatterns = [
     path('medicalequipment/', medicalequipment, name='medicalequipment'),
@@ -26,5 +26,8 @@ urlpatterns = [
     path('medicalequipment/fail', fail, name='fail'),
     path('medicalequipment/success', success, name='success'),
     path('medicalequipment/testlocationsort', testlocationsort, name='testlocationsort'),
+    path("patron/", patron_dashboard, name="patron_dashboard"),
+    path("librarian/", librarian_dashboard, name="librarian_dashboard"),
+    path("role-redirect/", role_based_redirect, name="role_redirect"),
 ]
 
