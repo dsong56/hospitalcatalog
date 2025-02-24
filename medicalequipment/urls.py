@@ -29,5 +29,8 @@ urlpatterns = [
     path("patron/", patron_dashboard, name="patron_dashboard"),
     path("librarian/", librarian_dashboard, name="librarian_dashboard"),
     path("role-redirect/", role_based_redirect, name="role_redirect"),
+    path('medicalequipment/search/', EquipmentListView.as_view(), name='equipment_list'),
+    path('medicalequipment/new/', EquipmentCreateView.as_view(), name='equipment_create'),
+    path('medicalequipment/department/new/', DepartmentCreateView.as_view(), name='department_create')
 ]
 
