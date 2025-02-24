@@ -1,6 +1,5 @@
 from django import forms
-from .models import UsageHistory, MedicalEquipment
-from .models import UsageHistory
+from .models import UsageHistory, MedicalEquipment, Equipment, Department
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -32,3 +31,13 @@ class UsageHistoryForm(forms.ModelForm):
             'start_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_start_time', 'type': 'datetime-local'}),
             'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_end_time', 'type': 'datetime-local'}),
         }
+        
+class EquipmentForm(forms.ModelForm):
+    class Meta:
+        model = Equipment
+        fields = ['name', 'department', 'location', 'is_checked_out']
+
+class DepartmentForm(forms.ModelForm):
+    class Meta:
+        model = Department
+        fields = ['name']
