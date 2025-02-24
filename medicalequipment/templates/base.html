@@ -17,7 +17,8 @@
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <span class="nav-link text-white">Welcome, {{ user.first_name }}!</span>
+                            <!-- ✅ Displaying both First Name and Username -->
+                            <span class="nav-link text-white">Welcome, {{ user.first_name|default:user.username }}!</span>
                         </li>
 
                         {% if user.groups.all.0.name == "Librarian" %}
@@ -31,7 +32,8 @@
                         {% endif %}
 
                         <li class="nav-item">
-                            <a class="btn btn-light" >Logout</a>
+                            <!-- ✅ Fixed Logout Link -->
+                            <a class="btn btn-light" href="{% url 'account_logout' %}">Logout</a>
                         </li>
                     {% else %}
                         <li class="nav-item">

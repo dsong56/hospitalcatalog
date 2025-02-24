@@ -8,6 +8,13 @@ from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render
 from django.core.exceptions import PermissionDenied
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
+from django.contrib.auth.models import Group
+
+
 
 
 # Create your views here.
@@ -77,19 +84,22 @@ def is_patron(user):
     raise PermissionDenied
 
 @login_required
-@user_passes_test(is_patron, login_url='/role-redirect/')
 def patron_dashboard(request):
-    return render(request, "medicalequipment/patron_dashboard.html")
+    return render(request, "medicalequipment/patron_dashboard.html", {
+        'user': request.user  # ✅ Pass the user object to the template
+    })
 
 
 @login_required
 def role_based_redirect(request):
-    if not request.user.is_authenticated:
-        return redirect('account_login')
-
-    if request.user.groups.filter(name="Librarian").exists():
-        return redirect("librarian_dashboard")
-    elif request.user.groups.filter(name="Patron").exists():
-        return redirect("patron_dashboard")
+    # Direct all users to Patron Dashboard
+    if request.user.groups.filter(name='Librarian').exists():
+        return redirect('librarian_dashboard')
+    elif request.user.groups.filter(name='Patron').exists():
+        return redirect('patron_dashboard')
     else:
-        return redirect('medicalequipment')
+        # Automatically add Patron group if missing
+        patron_group, _ = Group.objects.get_or_create(name='Patron')
+        request.user.groups.add(patron_group)
+        print(f"User {request.user.username} auto-added to Patron group (Fallback)")
+        return redirect('patron_dashboard')

@@ -26,11 +26,7 @@ SECRET_KEY = 'django-insecure-mgdlj)%rsidjw*p8%$rt3+q6yr++r(%vy)fq$*iw=g_t$1+)bq
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    'django-default-025e95e72f49.herokuapp.com',
-    'localhost',
-    '127.0.0.1'
-]
+ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -40,7 +36,11 @@ SITE_ID = 3
 ACCOUNT_EMAIL_REQUIRED = True
 
 # LOGIN_REDIRECT_URL = '/medicalequipment/success'
-LOGIN_REDIRECT_URL = '/role-redirect/'
+LOGIN_REDIRECT_URL = '/role-redirect/'  # ✅ Or change to your desired landing page
+LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNT_SIGNUP_REDIRECT_URL = '/role-redirect/'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
 INSTALLED_APPS = [
