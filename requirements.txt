@@ -8,3 +8,4 @@ pyjwt>=2.10.1
 django-allauth>=0.57.0
 djangorestframework-simplejwt>=5.2.2
 requests>=2.32.3
+cffi>=1.12
