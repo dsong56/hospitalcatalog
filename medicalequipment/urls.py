@@ -21,6 +21,7 @@ from .views import medicalequipment, success, fail, testlocationsort, role_based
 
 
 urlpatterns = [
+    path('', medicalequipment, name='home'),
     path('medicalequipment/', medicalequipment, name='medicalequipment'),
     path('accounts/', include('allauth.urls')),
     path('admin/', admin.site.urls),
