@@ -1,63 +1,16 @@
-from django.shortcuts import render, HttpResponseRedirect
-from django.urls import reverse
-from . import forms
-from .utils import TestEquipment, Point, sort_equipment_by_distance
-import logging
-logger = logging.getLogger(__name__)
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render, HttpResponseRedirect
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import render
 from django.core.exceptions import PermissionDenied
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect
 from django.contrib.auth.models import Group
-from django.shortcuts import render, HttpResponseRedirect, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import generic
 from . import forms
-from .models import UsageHistory
-from .utils import TestEquipment, Point, sort_equipment_by_distance
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.core.exceptions import PermissionDenied
-from django.contrib.auth.models import Group
-from django.shortcuts import render, redirect
-from .forms import UsageHistoryForm
-from .models import Equipment, Department
+from .models import UsageHistory, Equipment, Department, Make, Location
+from .utils import sortby_distance, sortby_alphabetic
 import logging
-
-
-
-
-
+logger = logging.getLogger(__name__)
 # Create your views here.
 
-def testlocationsort(request):
-    # TODO: Change this to put parameters in the url, rather than having sessions
-    # TODO: Add real models!!!
-    # Known Bug: Sometimes you have to refresh to get location
-    item1 = TestEquipment(1, "Stethoscope", Point(38.04611330536238, -78.50676903179848)) # at JPJ
-    item2 = TestEquipment(2, "Stretcher", Point(38.03179626640802, -78.51076006931363)) # at Rice hall
-    item3 = TestEquipment(3, "DINAMAP", Point(38.03153699957678, -78.49849811586492)) # at Hospital
-    equipment = [item1, item2, item3]
-
-    if request.method == 'POST':
-        locationform = forms.LocationForm(request.POST)
-        if (locationform.is_valid()):
-            request.session['latitude'] = locationform.cleaned_data['latitude']
-            request.session['longitude'] = locationform.cleaned_data['longitude']
-        return HttpResponseRedirect(request.path)
-    
-    if not 'latitude' in request.session or not 'longitude' in request.session:
-        request.session['latitude'] = 0
-        request.session['longitude'] = 0
-    latitude = request.session['latitude']
-    longitude = request.session['longitude']
-
-    location = Point(latitude, longitude)
-    sorted_equipment = sort_equipment_by_distance(location, equipment)
-    return render(request, 'testlocationsort.html', {'latitude':latitude, 'longitude':longitude, 'equipment': sorted_equipment})
 def medicalequipment(request):
     return render(request, "medicalEquipment.html");
 
@@ -148,6 +101,12 @@ def patron_dashboard(request):
         'usage_history': usage_history
     })
 
+def search_equipment_by_qr(request):
+    return render(request, "search_equipment_by_qr.html")
+
+class EquipmentDetailView(generic.detail.DetailView):
+    model = Equipment
+    template_name = "equipment_detail.html"
 
 class EquipmentListView(generic.ListView):
     model = Equipment
@@ -155,35 +114,70 @@ class EquipmentListView(generic.ListView):
     context_object_name = 'equipments'
 
     def get_queryset(self):
+        # Filtering
         queryset = Equipment.objects.all()
         department_id = self.request.GET.get('department', None)
         search_query = self.request.GET.get('search', None)
-        location_query = self.request.GET.get('location', None)
+        location_id = self.request.GET.get('location', None)
 
         if department_id:
             queryset = queryset.filter(department_id=department_id)
         
         if search_query:
-            queryset = queryset.filter(name__icontains=search_query)
+            queryset = queryset.filter(make__name__icontains=search_query)
 
-        if location_query:
-            queryset = queryset.filter(location__icontains=location_query)
+        if location_id:
+            queryset = queryset.filter(location_id=location_id)
 
-        return queryset
+        # Sorting
+        sortby = self.request.GET.get('sortby', None)
+        latitude = self.request.GET.get('latitude', None)
+        longitude = self.request.GET.get('longitude', None)
+        self.error_message = None # is this a bad pattern? 
+
+        if sortby == 'nearest' and (not latitude or not longitude):
+            self.error_message = "Please enable location to sort by nearest"
+            return []
+        
+        elif sortby == 'nearest':
+            latitude = float(latitude) # bit gross to do this
+            longitude = float(longitude)
+            current_location = Location(name=None, latitude=latitude, longitude=longitude, floor=None)
+            return sortby_distance(current_location, queryset)
+        
+        elif sortby == 'alphabetic':
+            return sortby_alphabetic(queryset)
+        
+        elif sortby == None:
+            return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['departments'] = Department.objects.all()
+        context['locations'] = Location.objects.all()
+        context['error_message'] = self.error_message
         return context
 
 class EquipmentCreateView(generic.CreateView):
     model = Equipment
     template_name = 'equipment_form.html'
     fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
-    success_url = reverse_lazy('equipment_list')
+    success_url = reverse_lazy('librarian_dashboard')
 
 class DepartmentCreateView(generic.CreateView):
     model = Department
     template_name = 'department_form.html'
     fields = ['name']
-    success_url = reverse_lazy('equipment_list')
+    success_url = reverse_lazy('librarian_dashboard')
+
+class MakeCreateView(generic.CreateView):
+    model = Make
+    template_name = 'make_form.html'
+    fields = ['name', 'description']
+    success_url = reverse_lazy('librarian_dashboard')
+
+class LocationCreateView(generic.CreateView):
+    model = Location
+    template_name = 'location_form.html'
+    fields = ['name', 'latitude', 'longitude', 'floor']
+    success_url = reverse_lazy('librarian_dashboard')

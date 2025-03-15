@@ -1,0 +1,52 @@
+<h1>Add a New Location</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="fieldWrapper">
+        {{ form.name.errors }}
+        <label for="{{ form.name.id_for_label }}">Name:</label>
+        {{ form.name }}
+    </div>
+    <button type="button" id="curr_loc_btn">
+        Use Current Location
+    </button>
+    <div class="fieldWrapper">
+        {{ form.latitude.errors }}
+        <label for="{{ form.latitude.id_for_label }}">latitude:</label>
+        {{ form.latitude }}
+    </div>
+    <div class="fieldWrapper">
+        {{ form.longitude.errors }}
+        <label for="{{ form.longitude.id_for_label }}">longitude:</label>
+        {{ form.longitude }}
+    </div>
+    <div class="fieldWrapper">
+        {{ form.floor.errors }}
+        <label for="{{ form.floor.id_for_label }}">floor:</label>
+        {{ form.floor }}
+    </div>
+    <button type="submit">Save</button>
+</form>
+<a href="{% url 'librarian_dashboard' %}">Cancel</a>
+
+<script>
+    const findLoc = () => {
+        console.log("in findloc")
+        const success = (position) => {
+            // Set long and lat value to long and lat
+            console.log("changing form values")
+            const latIn = document.getElementById("id_latitude")
+            const longIn = document.getElementById("id_longitude")
+            console.log(latIn.value)
+            latIn.value = position.coords.latitude
+            longIn.value = position.coords.longitude
+        }
+        const error = () => {
+            console.log("geolocation did not work")
+        }
+        navigator.geolocation.getCurrentPosition(success, error)
+    }
+    console.log("adding event listener")
+    const locButton = document.getElementById('curr_loc_btn')
+    locButton.addEventListener("click", findLoc)
+</script>
