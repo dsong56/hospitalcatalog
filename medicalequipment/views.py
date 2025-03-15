@@ -24,7 +24,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Group
 from django.shortcuts import render, redirect
 from .forms import UsageHistoryForm
-from .models import Equipment, Department
+from .models import Equipment, Department, Make, Location
 import logging
 
 
@@ -173,10 +173,22 @@ class EquipmentCreateView(generic.CreateView):
     model = Equipment
     template_name = 'equipment_form.html'
     fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
-    success_url = reverse_lazy('equipment_list')
+    success_url = reverse_lazy('librarian_dashboard')
 
 class DepartmentCreateView(generic.CreateView):
     model = Department
     template_name = 'department_form.html'
     fields = ['name']
-    success_url = reverse_lazy('equipment_list')
+    success_url = reverse_lazy('equipmenlibrarian_dashboardt_list')
+
+class MakeCreateView(generic.CreateView):
+    model = Make
+    template_name = 'make_form.html'
+    fields = ['name', 'description']
+    success_url = reverse_lazy('librarian_dashboard')
+
+class LocationCreateView(generic.CreateView):
+    model = Location
+    template_name = 'location_form.html'
+    fields = ['name', 'latitude', 'longitude', 'floor']
+    success_url = reverse_lazy('librarian_dashboard')

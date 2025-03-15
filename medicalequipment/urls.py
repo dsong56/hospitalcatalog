@@ -17,7 +17,7 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
-from .views import medicalequipment, success, fail, testlocationsort, role_based_redirect, patron_dashboard, librarian_dashboard, add_usage, view_usage, EquipmentListView, EquipmentCreateView, DepartmentCreateView
+from .views import medicalequipment, success, fail, testlocationsort, role_based_redirect, patron_dashboard, librarian_dashboard, add_usage, view_usage, EquipmentListView, EquipmentCreateView, DepartmentCreateView, MakeCreateView, LocationCreateView
 
 
 urlpatterns = [
@@ -25,16 +25,18 @@ urlpatterns = [
     path('medicalequipment/', medicalequipment, name='medicalequipment'),
     path('accounts/', include('allauth.urls')),
     path('admin/', admin.site.urls),
-    path('medicalequipment/fail', fail, name='fail'),
-    path('medicalequipment/success', success, name='success'),
-    path('medicalequipment/testlocationsort', testlocationsort, name='testlocationsort'),
+    path('fail/', fail, name='fail'),
+    path('success/', success, name='success'),
+    path('testlocationsort/', testlocationsort, name='testlocationsort'),
     path("patron/", patron_dashboard, name="patron_dashboard"),
     path("librarian/", librarian_dashboard, name="librarian_dashboard"),
     path("role-redirect/", role_based_redirect, name="role_redirect"),
     path('add-usage/', add_usage, name='add_usage'),
     path('view-usage/', view_usage, name='view_usage'),
-    path('medicalequipment/search/', EquipmentListView.as_view(), name='equipment_list'),
-    path('medicalequipment/new/', EquipmentCreateView.as_view(), name='equipment_create'),
-    path('medicalequipment/department/new/', DepartmentCreateView.as_view(), name='department_create')
+    path('search/', EquipmentListView.as_view(), name='equipment_list'),
+    path('new/', EquipmentCreateView.as_view(), name='equipment_create'),
+    path('department/new/', DepartmentCreateView.as_view(), name='department_create'),
+    path('make/new/', MakeCreateView.as_view(), name='make_create'),
+    path('location/new/', LocationCreateView.as_view(), name='location_create'),
 ]
 
