@@ -17,6 +17,7 @@ class Location(models.Model):
 class Make(models.Model):
     name = models.CharField(max_length=200)
     description = models.CharField(max_length=400)
+    image = models.CharField(max_length=200, default="https://medicalequipment.s3.us-east-1.amazonaws.com/default-item.png")
 
     def __str__(self):
         return self.name
@@ -45,6 +46,10 @@ class UsageHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
+    
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE) 
+    image = models.CharField(max_length=200, default="https://medicalequipment.s3.us-east-1.amazonaws.com/default.jpg")
 
 def assign_user_group(user):
     """Assigns a user to the 'Patron' group by default."""
