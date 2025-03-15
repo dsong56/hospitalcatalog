@@ -1,40 +1,39 @@
 from math import acos, cos, pi
 
-class Point:
-    def __init__(self, latitude, longitude, in_radians=False):
-        self.lat = latitude
-        self.long = longitude
-        self.in_radians = in_radians
+import logging
+logger = logging.getLogger(__name__)
 
-    def convert_to_rad(self):
-        if not self.in_radians:
-            self.lat = self.lat / 360 * 2 * pi
-            self.long = self.long / 360 * 2 * pi
-            self.in_radians = True
-
-class TestEquipment:
-    def __init__(self, id, type, location):
-        self.id = id
-        self.type = type
-        self.location = location
+def convert_deg_to_rad(angle):
+    return angle / 360 * 2 * pi
 
 # see: https://en.wikipedia.org/wiki/Haversine_formula
 def haversine_distance(point1, point2):
-    point1.convert_to_rad()
-    point2.convert_to_rad()
+    lat1, long1 = convert_deg_to_rad(point1.latitude), convert_deg_to_rad(point1.longitude)
+    lat2, long2 = convert_deg_to_rad(point2.latitude), convert_deg_to_rad(point2.longitude)
     radius = 6378.0 * 1000 # radius in meters
-    dlat = point2.lat - point1.lat
-    dlong = point2.long - point1.long
+    dlat = lat2 - lat1
+    dlong = long2 - long1
     hav = lambda x : (1 - cos(x))/2
     ahav = lambda x : acos(1 - 2 * x)
-    havtheta = hav(dlat) + cos(point1.lat) * cos(point2.lat) * hav(dlong)
+    havtheta = hav(dlat) + cos(lat1) * cos(lat2) * hav(dlong)
     theta = ahav(havtheta)
     return radius * theta
 
-def sort_equipment_by_distance(reference, equipment):
+def sort_list1_by_list2(list1, list2):
+    list_to_sort = [(item1, item2) for item1, item2 in zip(list1, list2)]
+    sorted_list = [pair[0] for pair in sorted(list_to_sort, key=lambda pair: pair[1])]
+    return sorted_list
+
+def sortby_distance(curr_location, equipment):
     distances = []
     for item in equipment:
-        distance = haversine_distance(item.location, reference)
+        distance = haversine_distance(item.location, curr_location)
         distances.append(distance)
-    # TODO: make this a little cleaner
-    return [(item, distance) for distance, item in sorted(zip(distances, equipment))]
+    return sort_list1_by_list2(equipment, distances)
+
+def sortby_alphabetic(equipment):
+    names = []
+    for item in equipment:
+        name = item.make.name.lower()
+        names.append(name)
+    return sort_list1_by_list2(equipment, names)

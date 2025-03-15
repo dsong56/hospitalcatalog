@@ -10,17 +10,20 @@ class Location(models.Model):
     longitude = models.FloatField(default=0.0)
     latitude = models.FloatField(default=0.0)
     floor = models.IntegerField(default=1)
+
     def __str__(self):
         return f"{self.name} at {self.latitude}, {self.longitude}"
 
 class Make(models.Model):
     name = models.CharField(max_length=200)
     description = models.CharField(max_length=400)
+
     def __str__(self):
         return self.name
 
 class Department(models.Model):
     name = models.CharField(max_length=200, unique=True)
+
     def __str__(self):
         return self.name
 
@@ -30,8 +33,9 @@ class Equipment(models.Model):
     location = models.ForeignKey(Location, on_delete=models.CASCADE)
     dropoff_location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="dropoff_location")
     is_checked_out = models.BooleanField(default=False)
+
     def __str__(self):
-        return f"{self.name} ({self.department.name}) - {self.location}"
+        return f"{self.make.name} ({self.department.name}) - {self.location}"
 
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -40,7 +44,7 @@ class UsageHistory(models.Model):
     end_time = models.DateTimeField()
 
     def __str__(self):
-        return f"{self.user.username} used {self.equipment.name} from {self.start_time} to {self.end_time}"
+        return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
 
 def assign_user_group(user):
     """Assigns a user to the 'Patron' group by default."""

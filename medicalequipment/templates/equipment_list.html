@@ -12,7 +12,19 @@
         {% endfor %}
     </select>
 
-    <input type="text" name="location" placeholder="Enter location..." value="{{ request.GET.location }}">
+    <select name="location">
+        <option value="">All Locations</option>
+        {% for location in locations %}
+            <option value="{{ location.id }}" {% if request.GET.location == location.id|stringformat:"s" %}selected{% endif %}>
+                {{ location.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="sortby">
+        <option value="alphabetic" {% if request.GET.sortby == "alphabetic" %}selected{% endif %}>Item Name: Alphabetically</option>
+        <option value="nearest" {% if request.GET.sortby == "nearest" %}selected{% endif %}>Nearest</option>
+    </select>
 
     <button type="submit">Search</button>
 </form>
@@ -20,11 +32,36 @@
 <ul>
     {% for equipment in equipments %}
         <li>
-            {{ equipment.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
+            {{ equipment.make.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
         </li>
     {% empty %}
-        <li>No equipment found.</li>
+        {% if error_message %}
+            <p><strong>{{ error_message }}</strong></p>
+        {% else %}
+            <li>No equipment found.</li>
+        {% endif %}
     {% endfor %}
 </ul>
 
 <a href="{% url 'equipment_create' %}">Add New Equipment</a>
+
+<script>
+    const findLoc = () => {
+        const success = (position) => {
+            // Rather than sending a POST request, we redirect with new GET parameters
+            console.log("redirecting...")
+            const parser = new URL(window.location.href)
+            if (!parser.searchParams.has("latitude") || !parser.searchParams.has("longitude")) {
+                parser.searchParams.set("latitude", position.coords.latitude)
+                parser.searchParams.set("longitude", position.coords.longitude)
+                window.location.replace(parser.href)
+            }
+        }
+        const error = () => {
+            console.log("geolocation did not work")
+        }
+        navigator.geolocation.getCurrentPosition(success, error)
+    }
+
+    Window.onload = findLoc()
+</script>
