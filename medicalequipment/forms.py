@@ -1,5 +1,5 @@
 from django import forms
-from .models import UsageHistory, MedicalEquipment, Equipment, Department
+from .models import UsageHistory, Equipment, Department
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -35,7 +35,7 @@ class UsageHistoryForm(forms.ModelForm):
 class EquipmentForm(forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ['name', 'department', 'location', 'is_checked_out']
+        fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
 
 class DepartmentForm(forms.ModelForm):
     class Meta:

@@ -17,7 +17,7 @@ from django.shortcuts import render, HttpResponseRedirect, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import generic
 from . import forms
-from .models import UsageHistory, MedicalEquipment
+from .models import UsageHistory
 from .utils import TestEquipment, Point, sort_equipment_by_distance
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
@@ -179,7 +179,7 @@ class EquipmentListView(generic.ListView):
 class EquipmentCreateView(generic.CreateView):
     model = Equipment
     template_name = 'equipment_form.html'
-    fields = ['name', 'department', 'location', 'is_checked_out']
+    fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
     success_url = reverse_lazy('equipment_list')
 
 class DepartmentCreateView(generic.CreateView):

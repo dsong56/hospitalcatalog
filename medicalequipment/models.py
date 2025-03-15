@@ -5,23 +5,37 @@ from django.contrib.auth.models import Group, User
 from django.db import models
 from django.contrib.auth.models import User, Group
 
-class MedicalEquipment(models.Model):
-    name = models.CharField(max_length=255)
-    location = models.CharField(max_length=255)
-    description = models.TextField(blank=True, null=True)
+class Location(models.Model):
+    name = models.CharField(max_length=200)
+    longitude = models.FloatField(default=0.0)
+    latitude = models.FloatField(default=0.0)
+    floor = models.IntegerField(default=1)
+    def __str__(self):
+        return f"{self.name} at {self.latitude}, {self.longitude}"
 
+class Make(models.Model):
+    name = models.CharField(max_length=200)
+    description = models.CharField(max_length=400)
     def __str__(self):
         return self.name
 
-    class Meta:
-        app_label = 'medicalequipment'  # ✅ Explicitly add app label if issues persist
-
+class Department(models.Model):
+    name = models.CharField(max_length=200, unique=True)
     def __str__(self):
         return self.name
+
+class Equipment(models.Model):
+    make = models.ForeignKey(Make, on_delete=models.CASCADE)
+    department = models.ForeignKey(Department, on_delete=models.CASCADE)
+    location = models.ForeignKey(Location, on_delete=models.CASCADE)
+    dropoff_location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="dropoff_location")
+    is_checked_out = models.BooleanField(default=False)
+    def __str__(self):
+        return f"{self.name} ({self.department.name}) - {self.location}"
 
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    equipment = models.ForeignKey(MedicalEquipment, on_delete=models.CASCADE)
+    equipment = models.ForeignKey(Equipment, on_delete=models.CASCADE)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
 
@@ -34,15 +48,5 @@ def assign_user_group(user):
     if not user.groups.filter(name="Patron").exists():
         user.groups.add(patron_group)
 
-class Department(models.Model):
-    name = models.CharField(max_length=200, unique=True)
-    def __str__(self):
-        return self.name
 
-class Equipment(models.Model):
-    name = models.CharField(max_length=200)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE)
-    location = models.CharField(max_length=200)
-    is_checked_out = models.BooleanField(default=False)
-    def __str__(self):
-        return f"{self.name} ({self.department.name}) - {self.location}"
+

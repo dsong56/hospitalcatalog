@@ -2,3 +2,4 @@ medicalequipment/__pycache__/
 node_modules/
 .idea/
 .venv
+__pycache__
