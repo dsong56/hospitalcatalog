@@ -8,25 +8,22 @@
     {% endfor %}
 </ul>
 
-{% csrf_token %}
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script>
     const findLoc = () => {
-        var URL = "{% url 'testlocationsort' %}"
-        var csrf_token = "{{ csrf_token }}"
         const success = (position) => {
-            console.log("transferring location...")
-            var data = {
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                csrfmiddlewaretoken: csrf_token
+            // Rather than sending a POST request, we redirect with new GET parameters
+            console.log("redirecting...")
+            const parser = new URL(window.location.href)
+            if (!parser.searchParams.has("latitude") || !parser.searchParams.has("longitude")) {
+                parser.searchParams.set("latitude", position.coords.latitude)
+                parser.searchParams.set("longitude", position.coords.longitude)
+                window.location.replace(parser.href)
             }
-            $.post(URL, data)
         }
         const error = () => {
             console.log("geolocation did not work")
         }
-        navigator.geolocation.getCurrentPosition(success)
+        navigator.geolocation.getCurrentPosition(success, error)
     }
 
     Window.onload = findLoc()
