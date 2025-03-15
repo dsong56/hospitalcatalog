@@ -8,8 +8,6 @@
     {% endfor %}
 </ul>
 
-{% csrf_token %}
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script>
     const findLoc = () => {
         const success = (position) => {
@@ -25,7 +23,7 @@
         const error = () => {
             console.log("geolocation did not work")
         }
-        navigator.geolocation.getCurrentPosition(success)
+        navigator.geolocation.getCurrentPosition(success, error)
     }
 
     Window.onload = findLoc()
