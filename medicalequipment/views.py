@@ -101,6 +101,12 @@ def patron_dashboard(request):
         'usage_history': usage_history
     })
 
+def search_equipment_by_qr(request):
+    return render(request, "search_equipment_by_qr.html")
+
+class EquipmentDetailView(generic.detail.DetailView):
+    model = Equipment
+    template_name = "equipment_detail.html"
 
 class EquipmentListView(generic.ListView):
     model = Equipment
