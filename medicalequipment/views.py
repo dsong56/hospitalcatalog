@@ -7,13 +7,17 @@ from django.contrib import messages
 from django.views import generic
 from . import forms
 from .models import UsageHistory, Equipment, Department, Make, Location, Upload, UserProfile
-from .settings import AWS_STORAGE_BUCKET_NAME
+from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
-from django.core.files.storage import default_storage, FileSystemStorage
 from django.http import HttpResponseBadRequest
+import boto3
+from django.conf import settings
+from django.core.files.storage import default_storage
+from django.http import JsonResponse
 
 import logging
 logger = logging.getLogger(__name__)
+
 # Create your views here.
 
 def medicalequipment(request):
@@ -96,6 +100,51 @@ def add_usage(request):
         form = forms.UsageHistoryForm()
     return render(request, 'add_usage.html', {'form': form})
 
+
+def get_unique_filename(s3_client, bucket_name, filename):
+    """
+    Checks if the filename exists in S3 and modifies it to be unique.
+    """
+    base, ext = os.path.splitext(filename)
+    counter = 1
+    new_filename = filename
+
+    while True:
+        try:
+            s3_client.head_object(Bucket=bucket_name, Key=f"profile-pictures/{new_filename}")
+            new_filename = f"{base}_{counter}{ext}"  # Modify filename
+            counter += 1
+        except s3_client.exceptions.ClientError as e:
+            if e.response['Error']['Code'] == "404":
+                # File does not exist, safe to use this filename
+                return new_filename
+            else:
+                raise  # Some other error occurred
+
+def upload_file_to_s3(file, filename):
+    """
+    Uploads a file to S3, ensuring the filename is unique.
+    """
+    s3_client = boto3.client(
+        "s3",
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        region_name=settings.AWS_S3_REGION_NAME,
+    )
+
+    bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+    unique_filename = get_unique_filename(s3_client, bucket_name, filename)
+    s3_key = f"profile-pictures/{unique_filename}"
+
+    try:
+        s3_client.upload_fileobj(file, bucket_name, s3_key)
+        file_url = f"https://{bucket_name}.s3.{settings.AWS_S3_REGION_NAME}.amazonaws.com/{s3_key}"
+        return file_url
+
+    except Exception as e:
+        print("Upload failed:", e)
+        return None
+
 # ✅ View Equipment Usage History
 @login_required
 @user_passes_test(is_patron)
@@ -115,6 +164,28 @@ def patron_dashboard(request):
 
 def search_equipment_by_qr(request):
     return render(request, "search_equipment_by_qr.html")
+
+def UploadPfp(request):
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == "POST" and request.FILES.get("image_file"):
+        image_file = request.FILES["image_file"]
+        filename = image_file.name
+        image_type = request.POST.get("image_type", "public")  # Get radio button value
+
+        # Determine if image should be private
+        is_private = True if image_type == "private" else False
+
+        # Upload the file
+        file_url = upload_file_to_s3(image_file, filename)
+
+        if file_url:
+            user_profile.image = file_url
+            user_profile.save()
+            return role_based_redirect(request)
+        else:
+            return JsonResponse({"error": "Upload failed"}, status=500)
+
+    return render(request, "upload_profile_picture.html")
 
 
 @login_required

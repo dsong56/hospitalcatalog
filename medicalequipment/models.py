@@ -57,8 +57,7 @@ class UsageHistory(models.Model):
     
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
-    image = models.ImageField(upload_to="profile-pictures/", blank=True, null=True,
-                              default="default.jpg")
+    image = models.URLField(default=f"https://{settings.AWS_S3_CUSTOM_DOMAIN}/default.jpg", max_length=200)
 
 class Upload(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)
