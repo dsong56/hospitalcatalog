@@ -1,7 +1,111 @@
-<h1>{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
-</form>
-<a href="{% url 'librarian_dashboard' %}">Cancel</a>
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</title>
+    <link rel="stylesheet" href="{% static 'bulma.min.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="section">
+            <h1 class="title">{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</h1>
+            <hr>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label class="label">Make</label>
+                    <div class="control">
+                        <div class="select">
+                            <select name="make">
+                                {% for make in makes %}
+                                    <option value="{{ make.id }}" {% if make.id == equipment.make.id %}selected{% endif %}>
+                                        {{ make.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Department</label>
+                    <div class="control">
+                        <div class="select">
+                            <select name="department">
+                                {% for department in departments %}
+                                    <option value="{{ department.id }}" {% if department.id == equipment.department.id %}selected{% endif %}>
+                                        {{ department.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Location</label>
+                    <div class="control">
+                        <div class="select">
+                            <select name="location">
+                                {% for location in locations %}
+                                    <option value="{{ location.id }}" {% if location.id == equipment.location.id %}selected{% endif %}>
+                                        {{ location.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Dropoff Location</label>
+                    <div class="control">
+                        <div class="select">
+                            <select name="dropoff_location">
+                                {% for dropoff in locations %}
+                                    <option value="{{ dropoff.id }}" {% if dropoff.id == equipment.dropoff_location.id %}selected{% endif %}>
+                                        {{ dropoff.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="checkbox">
+                        <input type="checkbox" name="is_checked_out" {% if equipment.is_checked_out %}checked{% endif %}>
+                        Checked Out
+                    </label>
+                </div>
+
+                <div class="field">
+                    <div class="control">
+                        <div class="file">
+                            <label class="file-label">
+                                <input class="file-input" type="file" name="image_file">
+                                <span class="file-cta">
+                                    <span class="file-label">Choose equipment image...</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="control">
+                        <button type="submit" class="button is-primary">Save Equipment</button>
+                    </div>
+                </div>
+            </form>
+
+            <br>
+            <a href="{% url 'equipment_list' %}" class="button is-light">Cancel</a>
+        </div>
+    </div>
+</body>
+</html>

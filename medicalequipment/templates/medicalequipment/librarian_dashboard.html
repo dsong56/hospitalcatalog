@@ -11,4 +11,8 @@
     <a href="{% url 'equipment_create' %}" class="btn btn-primary">Add New Equipment</a>
     <a href="{% url 'equipment_list' %}" class="btn btn-primary">Search Equipment</a>
 </div>
+    <br>
+    <img src="{{ user_profile.image }}" alt="Profile Picture" width="200">
+    <br>
+    <a href="{% url 'upload' %}" class="btn btn-primary">Upload Profile Picture</a>
 {% endblock %}

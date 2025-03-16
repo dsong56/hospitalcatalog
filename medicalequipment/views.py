@@ -1,4 +1,4 @@
-from django.shortcuts import redirect, render, HttpResponseRedirect
+from django.shortcuts import redirect, render, HttpResponseRedirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Group
@@ -6,6 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
+from .forms import EquipmentForm
 from .models import UsageHistory, Equipment, Department, Make, Location, Upload, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
@@ -170,10 +171,6 @@ def UploadPfp(request):
     if request.method == "POST" and request.FILES.get("image_file"):
         image_file = request.FILES["image_file"]
         filename = image_file.name
-        image_type = request.POST.get("image_type", "public")  # Get radio button value
-
-        # Determine if image should be private
-        is_private = True if image_type == "private" else False
 
         # Upload the file
         file_url = upload_file_to_s3(image_file, filename)
@@ -256,11 +253,37 @@ class EquipmentListView(generic.ListView):
         context['error_message'] = self.error_message
         return context
 
-class EquipmentCreateView(generic.CreateView):
+def equipment_create(request):
+    makes = Make.objects.all()  # Get all available makes
+    departments = Department.objects.all()  # Get all available departments
+    locations = Location.objects.all()  # Get all available locations
+    dropoff_locations = Location.objects.all()
+
     model = Equipment
     template_name = 'equipment_form.html'
     fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
     success_url = reverse_lazy('librarian_dashboard')
+    if request.method == "POST" and request.FILES.get("image_file"):
+        form = EquipmentForm(request.POST)
+        image_file = request.FILES["image_file"]
+        filename = image_file.name
+
+        # Upload the file
+        file_url = upload_file_to_s3(image_file, filename)
+        equipment = form.save(commit=False)
+        if file_url:
+
+            equipment.image = file_url
+            equipment.save()
+            return role_based_redirect(request)
+        else:
+            return JsonResponse({"error": "Upload failed"}, status=500)
+    return render(request, "equipment_form.html", {
+        "makes": makes,
+        "departments": departments,
+        "locations": locations,
+        "dropoff_locations": dropoff_locations,
+    })
 
 class DepartmentCreateView(generic.CreateView):
     model = Department
