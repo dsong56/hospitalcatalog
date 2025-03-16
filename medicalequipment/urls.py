@@ -17,7 +17,13 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
-from .views import medicalequipment, success, fail, role_based_redirect, patron_dashboard, librarian_dashboard, add_usage, view_usage, EquipmentListView, EquipmentCreateView, DepartmentCreateView, MakeCreateView, LocationCreateView, EquipmentDetailView, search_equipment_by_qr
+from .views import (medicalequipment, success, fail,
+                    role_based_redirect, patron_dashboard,
+                    librarian_dashboard, add_usage, view_usage,
+                    EquipmentListView, EquipmentCreateView,
+                    DepartmentCreateView, MakeCreateView,
+                    LocationCreateView, EquipmentDetailView,
+                    search_equipment_by_qr, UploadPfp)
 
 
 urlpatterns = [
@@ -38,6 +44,7 @@ urlpatterns = [
     path('make/new/', MakeCreateView.as_view(), name='make_create'),
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
     path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
-    path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr")
+    path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
+    path("upload/", UploadPfp, name="upload_profile_picture")
 ]
 

@@ -1,9 +1,12 @@
 from django.db import models
 from django.contrib.auth.models import Group, User
-
+from django import forms
 
 from django.db import models
 from django.contrib.auth.models import User, Group
+from django.http import JsonResponse
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
 
 class Location(models.Model):
     name = models.CharField(max_length=200)
@@ -49,7 +52,11 @@ class UsageHistory(models.Model):
     
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
-    image = models.CharField(max_length=200, default="https://medicalequipment.s3.us-east-1.amazonaws.com/default.jpg")
+    image = models.ImageField(upload_to="profile-pictures/", blank=True, null=True)
+
+class ProfilePictureForm(forms.Form):
+    profile_picture = forms.ImageField()
+
 
 def assign_user_group(user):
     """Assigns a user to the 'Patron' group by default."""

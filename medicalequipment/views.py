@@ -3,10 +3,12 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Group
 from django.urls import reverse, reverse_lazy
+from django.contrib import messages
 from django.views import generic
 from . import forms
-from .models import UsageHistory, Equipment, Department, Make, Location
+from .models import UsageHistory, Equipment, Department, Make, Location, ProfilePictureForm, UserProfile
 from .utils import sortby_distance, sortby_alphabetic
+from django.core.files.storage import default_storage
 import logging
 logger = logging.getLogger(__name__)
 # Create your views here.
@@ -42,7 +44,10 @@ def is_librarian(user):
 @login_required
 @user_passes_test(is_librarian, login_url='/role-redirect/')
 def librarian_dashboard(request):
-    return render(request, "medicalequipment/librarian_dashboard.html")
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    return render(request, "medicalequipment/librarian_dashboard.html", {
+        'user_profile' : user_profile,
+    })
 
 
 def is_patron(user):
@@ -52,8 +57,10 @@ def is_patron(user):
 
 @login_required
 def patron_dashboard(request):
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
     return render(request, "medicalequipment/patron_dashboard.html", {
-        'user': request.user  # ✅ Pass the user object to the template
+        'user': request.user,  # ✅ Pass the user object to the template
+        'user_profile': user_profile,
     })
 
 
@@ -96,13 +103,43 @@ def view_usage(request):
 @login_required
 def patron_dashboard(request):
     usage_history = UsageHistory.objects.filter(user=request.user)
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
     return render(request, "medicalequipment/patron_dashboard.html", {
         'user': request.user,
-        'usage_history': usage_history
+        'usage_history': usage_history,
+        'user_profile': user_profile,
     })
 
 def search_equipment_by_qr(request):
     return render(request, "search_equipment_by_qr.html")
+
+
+@login_required
+def UploadPfp(request):
+    if request.method == 'POST':
+        form = ProfilePictureForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            # Get the uploaded file
+            profile_picture = form.cleaned_data['profile_picture']
+
+            # Save the file to S3 and get the URL
+            file_name = default_storage.save(profile_picture.name, profile_picture)
+            file_url = default_storage.url(file_name)  # This gives the S3 URL
+
+            # Update the user's profile picture URL in the model
+            request.user.image = file_url  # Assuming User has a 'profile_picture' field
+            request.user.save()
+
+            messages.success(request, 'Profile picture uploaded successfully!')
+            return redirect('profile')  # Redirect to the profile page (or any page you prefer)
+
+        else:
+            messages.error(request, 'There was an error uploading your picture.')
+    else:
+        form = ProfilePictureForm()
+
+    return render(request, 'upload_profile_picture.html', {'form': form})
 
 class EquipmentDetailView(generic.detail.DetailView):
     model = Equipment
