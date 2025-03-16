@@ -6,7 +6,6 @@
 <div class="container">
     <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
     <p>You are logged in as a Patron.</p>
-
     <a href="{% url 'equipment_list' %}" class="btn btn-primary">Search Equipment</a>
     
     <!-- ✅ Add Usage Button -->

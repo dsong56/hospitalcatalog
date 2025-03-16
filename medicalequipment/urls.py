@@ -23,7 +23,7 @@ from .views import (medicalequipment, success, fail,
                     EquipmentListView, EquipmentCreateView,
                     DepartmentCreateView, MakeCreateView,
                     LocationCreateView, EquipmentDetailView,
-                    search_equipment_by_qr, UploadPfp)
+                    search_equipment_by_qr, image_upload)
 
 
 urlpatterns = [
@@ -45,6 +45,6 @@ urlpatterns = [
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
     path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
-    path("upload/", UploadPfp, name="upload_profile_picture")
+    path("upload/", image_upload, name="upload")
 ]
 

@@ -7,6 +7,11 @@ from django.contrib.auth.models import User, Group
 from django.http import JsonResponse
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+from storages.backends.s3boto3 import S3Boto3Storage
+from django.conf import settings
+
+from medicalequipment.settings import AWS_S3_CUSTOM_DOMAIN
+
 
 class Location(models.Model):
     name = models.CharField(max_length=200)
@@ -52,11 +57,17 @@ class UsageHistory(models.Model):
     
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 
-    image = models.ImageField(upload_to="profile-pictures/", blank=True, null=True)
+    image = models.ImageField(upload_to="profile-pictures/", blank=True, null=True,
+                              default="default.jpg")
 
-class ProfilePictureForm(forms.Form):
-    profile_picture = forms.ImageField()
+class Upload(models.Model):
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    file = models.FileField()
 
+class PublicMediaStorage(S3Boto3Storage):
+    location = 'media'
+    default_acl = 'public-read'
+    file_overwrite = False
 
 def assign_user_group(user):
     """Assigns a user to the 'Patron' group by default."""

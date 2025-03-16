@@ -6,9 +6,12 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .models import UsageHistory, Equipment, Department, Make, Location, ProfilePictureForm, UserProfile
+from .models import UsageHistory, Equipment, Department, Make, Location, Upload, UserProfile
+from .settings import AWS_STORAGE_BUCKET_NAME
 from .utils import sortby_distance, sortby_alphabetic
-from django.core.files.storage import default_storage
+from django.core.files.storage import default_storage, FileSystemStorage
+from django.http import HttpResponseBadRequest
+
 import logging
 logger = logging.getLogger(__name__)
 # Create your views here.
@@ -115,31 +118,18 @@ def search_equipment_by_qr(request):
 
 
 @login_required
-def UploadPfp(request):
+def image_upload(request):
     if request.method == 'POST':
-        form = ProfilePictureForm(request.POST, request.FILES)
+        image_file = request.FILES['image_file']
+        image_type = request.POST['image_type']
+        upload = Upload(file=image_file)
+        upload.save()
+        image_url = upload.file.url
+        return render(request, 'upload.html', {
+            'image_url': image_url
+        })
+    return render(request, 'upload.html')
 
-        if form.is_valid():
-            # Get the uploaded file
-            profile_picture = form.cleaned_data['profile_picture']
-
-            # Save the file to S3 and get the URL
-            file_name = default_storage.save(profile_picture.name, profile_picture)
-            file_url = default_storage.url(file_name)  # This gives the S3 URL
-
-            # Update the user's profile picture URL in the model
-            request.user.image = file_url  # Assuming User has a 'profile_picture' field
-            request.user.save()
-
-            messages.success(request, 'Profile picture uploaded successfully!')
-            return redirect('profile')  # Redirect to the profile page (or any page you prefer)
-
-        else:
-            messages.error(request, 'There was an error uploading your picture.')
-    else:
-        form = ProfilePictureForm()
-
-    return render(request, 'upload_profile_picture.html', {'form': form})
 
 class EquipmentDetailView(generic.detail.DetailView):
     model = Equipment
