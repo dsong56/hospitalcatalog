@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
+from django.contrib import messages
 from . import forms
 from .forms import EquipmentForm
 from .models import UsageHistory, Equipment, Department, Make, Location, Upload, UserProfile
@@ -72,6 +73,19 @@ def create_collection(request):
         form = CollectionForm(user=request.user)
     return render(request, 'collection_form.html', {'form': form})
 
+@login_required
+def delete_collection(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+
+    if collection.creator != request.user:
+        return render(request, 'fail.html')
+
+    if request.method == 'POST':
+        collection.delete()
+        messages.success(request, "Collection deleted successfully.")
+        return redirect('collection_list')
+
+    return render(request, 'confirm_delete.html', {'collection': collection})
 @login_required
 def edit_collection(request, pk):
     collection = get_object_or_404(Collection, pk=pk)

@@ -47,6 +47,7 @@ urlpatterns = [
     path('collections/create/', views.create_collection, name='create_collection'),
     path('collections/<int:pk>/edit/', views.edit_collection, name='edit_collection'),
     path('collections/', views.collection_list, name='collection_list'),
+    path('collections/<int:pk>/delete/', views.delete_collection, name='delete_collection'),
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
     path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),

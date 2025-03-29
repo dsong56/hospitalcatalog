@@ -15,6 +15,7 @@
           {% if collection.creator == user %}
             <div>
               <a href="{% url 'edit_collection' collection.pk %}" class="btn btn-sm btn-primary">Edit</a>
+              <a href="{% url 'delete_collection' collection.pk %}" class="btn btn-sm btn-danger">Delete</a>
             </div>
           {% endif %}
         </li>
