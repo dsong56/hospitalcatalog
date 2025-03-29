@@ -22,7 +22,7 @@ class Location(models.Model):
     def __str__(self):
         return f"{self.name} at {self.latitude}, {self.longitude}"
 
-class Make(models.Model):
+class Type(models.Model):
     name = models.CharField(max_length=200)
     description = models.CharField(max_length=400)
 
@@ -37,7 +37,7 @@ class Department(models.Model):
         return self.name
 
 class Equipment(models.Model):
-    make = models.ForeignKey(Make, on_delete=models.CASCADE)
+    type = models.ForeignKey(Type, on_delete=models.CASCADE)
     department = models.ForeignKey(Department, on_delete=models.CASCADE)
     location = models.ForeignKey(Location, on_delete=models.CASCADE)
     dropoff_location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="dropoff_location")
@@ -46,7 +46,7 @@ class Equipment(models.Model):
                              default="https://medicalequipment.s3.us-east-1.amazonaws.com/default-item.png")
 
     def __str__(self):
-        return f"{self.make.name} ({self.department.name}) - {self.location}"
+        return f"{self.type.name} ({self.department.name}) - {self.location}"
 
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -55,7 +55,7 @@ class UsageHistory(models.Model):
     end_time = models.DateTimeField()
 
     def __str__(self):
-        return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
+        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
     
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE) 

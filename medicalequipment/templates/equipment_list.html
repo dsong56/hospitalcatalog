@@ -32,7 +32,7 @@
 <ul>
     {% for equipment in equipments %}
         <br>
-            {{ equipment.make.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
+            {{ equipment.type.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
             <br>
         <img src="{{ equipment.image }}" alt="Equipment Picture" width="200">
         </li>

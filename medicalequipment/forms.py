@@ -35,7 +35,7 @@ class UsageHistoryForm(forms.ModelForm):
 class EquipmentForm(forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
+        fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out']
 
 class DepartmentForm(forms.ModelForm):
     class Meta:

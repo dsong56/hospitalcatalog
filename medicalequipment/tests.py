@@ -1,7 +1,7 @@
 from django.test import TestCase
 from medicalequipment.utils import haversine_distance
 from django.urls import reverse
-from medicalequipment.models import Equipment, Department, Location, Make
+from medicalequipment.models import Equipment, Department, Location, Type
 import re
 
 # Create your tests here.
@@ -19,19 +19,19 @@ class EquipmentSearchTest(TestCase):
         self.radiology = Department.objects.create(name="Radiology")
         self.emergency = Department.objects.create(name="Emergency")
 
-        self.xray = Make.objects.create(name="X-Ray Machine", description="Uses X-Rays to image the body, especially bones")
-        self.mri = Make.objects.create(name="MRI Machine", description="Uses magnets to image the body, best to image tissue")
-        self.defib = Make.objects.create(name="Defibrillator", description="Attempts to restore a normal heartbeat in the event of a heart attack")
+        self.xray = Type.objects.create(name="X-Ray Machine", description="Uses X-Rays to image the body, especially bones")
+        self.mri = Type.objects.create(name="MRI Machine", description="Uses magnets to image the body, best to image tissue")
+        self.defib = Type.objects.create(name="Defibrillator", description="Attempts to restore a normal heartbeat in the event of a heart attack")
 
         self.jpj = Location.objects.create(name="JPJ Arena", latitude=38.04611330536238, longitude=-78.50676903179848, floor=1)
         self.rice = Location.objects.create(name="Rice Hall", latitude=38.03179626640802, longitude=-78.51076006931363, floor=1)
         self.fontaine = Location.objects.create(name="Fontaine Research Park", latitude=38.02485860238736, longitude=-78.52588486561253, floor=1)
         self.hospital = Location.objects.create(name="UVA Hospital", latitude=38.03153699957678, longitude=-78.49849811586492, floor=2)
 
-        self.item1 = Equipment.objects.create(make=self.xray, department=self.radiology, location=self.jpj, dropoff_location=self.hospital, is_checked_out=False)
-        self.item2 = Equipment.objects.create(make=self.xray, department=self.radiology, location=self.rice, dropoff_location=self.hospital, is_checked_out=True)
-        self.item3 = Equipment.objects.create(make=self.mri, department=self.radiology, location=self.fontaine, dropoff_location=self.hospital, is_checked_out=True)
-        self.item4 = Equipment.objects.create(make=self.defib, department=self.emergency, location=self.hospital, dropoff_location=self.hospital, is_checked_out=False)
+        self.item1 = Equipment.objects.create(type=self.xray, department=self.radiology, location=self.jpj, dropoff_location=self.hospital, is_checked_out=False)
+        self.item2 = Equipment.objects.create(type=self.xray, department=self.radiology, location=self.rice, dropoff_location=self.hospital, is_checked_out=True)
+        self.item3 = Equipment.objects.create(type=self.mri, department=self.radiology, location=self.fontaine, dropoff_location=self.hospital, is_checked_out=True)
+        self.item4 = Equipment.objects.create(type=self.defib, department=self.emergency, location=self.hospital, dropoff_location=self.hospital, is_checked_out=False)
 
     def test_search_by_department(self):
         response = self.client.get(reverse('equipment_list'), {'department': self.radiology.pk})

@@ -34,6 +34,6 @@ def sortby_distance(curr_location, equipment):
 def sortby_alphabetic(equipment):
     names = []
     for item in equipment:
-        name = item.make.name.lower()
+        name = item.type.name.lower()
         names.append(name)
     return sort_list1_by_list2(equipment, names)

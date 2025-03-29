@@ -21,7 +21,7 @@ from .views import (medicalequipment, success, fail,
                     role_based_redirect, patron_dashboard,
                     librarian_dashboard, add_usage, view_usage,
                     EquipmentListView, equipment_create,
-                    DepartmentCreateView, MakeCreateView,
+                    DepartmentCreateView, TypeCreateView,
                     LocationCreateView, EquipmentDetailView,
                     search_equipment_by_qr, UploadPfp)
 
@@ -41,7 +41,7 @@ urlpatterns = [
     path('search/', EquipmentListView.as_view(), name='equipment_list'),
     path('new/', equipment_create, name='equipment_create'),
     path('department/new/', DepartmentCreateView.as_view(), name='department_create'),
-    path('make/new/', MakeCreateView.as_view(), name='make_create'),
+    path('type/new/', TypeCreateView.as_view(), name='type_create'),
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
     path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
