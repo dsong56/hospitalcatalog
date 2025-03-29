@@ -8,7 +8,7 @@ from django.views import generic
 from django.contrib import messages
 from . import forms
 from .forms import EquipmentForm
-from .models import UsageHistory, Equipment, Department, Make, Location, Upload, UserProfile
+from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
 from django.http import HttpResponseBadRequest
@@ -264,7 +264,7 @@ class EquipmentListView(generic.ListView):
             queryset = queryset.filter(department_id=department_id)
         
         if search_query:
-            queryset = queryset.filter(make__name__icontains=search_query)
+            queryset = queryset.filter(type__name__icontains=search_query)
 
         if location_id:
             queryset = queryset.filter(location_id=location_id)
@@ -299,14 +299,14 @@ class EquipmentListView(generic.ListView):
         return context
 
 def equipment_create(request):
-    makes = Make.objects.all()  # Get all available makes
+    types = Type.objects.all()  # Get all available equipment types
     departments = Department.objects.all()  # Get all available departments
     locations = Location.objects.all()  # Get all available locations
     dropoff_locations = Location.objects.all()
 
     model = Equipment
     template_name = 'equipment_form.html'
-    fields = ['make', 'department', 'location', 'dropoff_location', 'is_checked_out']
+    fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out']
     success_url = reverse_lazy('librarian_dashboard')
     if request.method == "POST" and request.FILES.get("image_file"):
         form = EquipmentForm(request.POST)
@@ -324,7 +324,7 @@ def equipment_create(request):
         else:
             return JsonResponse({"error": "Upload failed"}, status=500)
     return render(request, "equipment_form.html", {
-        "makes": makes,
+        "types": types,
         "departments": departments,
         "locations": locations,
         "dropoff_locations": dropoff_locations,
@@ -336,9 +336,9 @@ class DepartmentCreateView(generic.CreateView):
     fields = ['name']
     success_url = reverse_lazy('librarian_dashboard')
 
-class MakeCreateView(generic.CreateView):
-    model = Make
-    template_name = 'make_form.html'
+class TypeCreateView(generic.CreateView):
+    model = Type
+    template_name = 'type_form.html'
     fields = ['name', 'description']
     success_url = reverse_lazy('librarian_dashboard')
 

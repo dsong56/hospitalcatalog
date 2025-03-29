@@ -17,13 +17,13 @@
                 {% csrf_token %}
 
                 <div class="field">
-                    <label class="label">Make</label>
+                    <label class="label">Type</label>
                     <div class="control">
                         <div class="select">
-                            <select name="make">
-                                {% for make in makes %}
-                                    <option value="{{ make.id }}" {% if make.id == equipment.make.id %}selected{% endif %}>
-                                        {{ make.name }}
+                            <select name="type">
+                                {% for type in types %}
+                                    <option value="{{ type.id }}" {% if type.id == equipment.type.id %}selected{% endif %}>
+                                        {{ type.name }}
                                     </option>
                                 {% endfor %}
                             </select>
