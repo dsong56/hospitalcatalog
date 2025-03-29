@@ -43,15 +43,11 @@ urlpatterns = [
     path('search/', EquipmentListView.as_view(), name='equipment_list'),
     path('new/', equipment_create, name='equipment_create'),
     path('department/new/', DepartmentCreateView.as_view(), name='department_create'),
-<<<<<<< HEAD
-    path('make/new/', MakeCreateView.as_view(), name='make_create'),
+    path('type/new/', TypeCreateView.as_view(), name='make_create'),
     path('collections/create/', views.create_collection, name='create_collection'),
     path('collections/<int:pk>/edit/', views.edit_collection, name='edit_collection'),
     path('collections/', views.collection_list, name='collection_list'),
     path('collections/<int:pk>/delete/', views.delete_collection, name='delete_collection'),
-=======
-    path('type/new/', TypeCreateView.as_view(), name='type_create'),
->>>>>>> 6ce9e1cbc10941d229ff5fb769c961dd5d4d1203
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
     path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),

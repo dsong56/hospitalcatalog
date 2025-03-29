@@ -56,13 +56,9 @@ class UsageHistory(models.Model):
     end_time = models.DateTimeField()
 
     def __str__(self):
-<<<<<<< HEAD
+
         return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
 
-=======
-        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
-    
->>>>>>> 6ce9e1cbc10941d229ff5fb769c961dd5d4d1203
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     image = models.URLField(default=f"https://{settings.AWS_S3_CUSTOM_DOMAIN}/default.jpg", max_length=200)
