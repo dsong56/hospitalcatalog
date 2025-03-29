@@ -15,6 +15,8 @@ import boto3
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.http import JsonResponse
+from .models import Collection
+from .forms import CollectionForm
 
 import logging
 logger = logging.getLogger(__name__)
@@ -56,6 +58,30 @@ def librarian_dashboard(request):
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile' : user_profile,
     })
+
+@login_required
+def create_collection(request):
+    if request.method == 'POST':
+        form = CollectionForm(request.POST, user=request.user)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.creator = request.user
+            collection.save()
+            return redirect('collection_list')
+    else:
+        form = CollectionForm(user=request.user)
+    return render(request, 'collection_form.html', {'form': form})
+
+@login_required
+def edit_collection(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if collection.creator != request.user:
+        return render(request, 'fail.html')
+    form = CollectionForm(request.POST or None, instance=collection, user=request.user)
+    if form.is_valid():
+        form.save()
+        return redirect('collection_list')
+    return render(request, 'collection_form.html', {'form': form})
 
 
 def is_patron(user):
@@ -202,6 +228,11 @@ def image_upload(request):
 class EquipmentDetailView(generic.detail.DetailView):
     model = Equipment
     template_name = "equipment_detail.html"
+
+@login_required
+def collection_list(request):
+    collections = Collection.objects.all()
+    return render(request, 'collection_list.html', {'collections': collections})
 
 class EquipmentListView(generic.ListView):
     model = Equipment

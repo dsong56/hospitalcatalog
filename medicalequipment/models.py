@@ -57,10 +57,15 @@ class UsageHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
-    
+
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE) 
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     image = models.URLField(default=f"https://{settings.AWS_S3_CUSTOM_DOMAIN}/default.jpg", max_length=200)
+    role = models.CharField(max_length=20, choices=[('patron', 'Patron'), ('librarian', 'Librarian')], default='patron')
+
+    def __str__(self):
+        return self.user.username
+
 
 class Upload(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)

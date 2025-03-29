@@ -1,5 +1,18 @@
 from django import forms
-from .models import UsageHistory, Equipment, Department
+from .models import UsageHistory, Equipment, Department, Collection
+
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['name', 'description', 'is_public']
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        if user and hasattr(user, 'userprofile') and user.userprofile.role == 'patron':
+            self.fields['is_public'].disabled = True
+
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -11,6 +24,8 @@ class SortForm(forms.Form):
     )
     latitude = forms.FloatField()
     longitude = forms.FloatField()
+
+
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
