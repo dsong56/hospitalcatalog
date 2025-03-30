@@ -61,13 +61,17 @@
         </div>
 
         <div class="row mb-3">
-            <div class="col-5">
-                <label for="cLatitudeInput" class="form-label">Latitude</label>
-                <input id="cLatitudeInput" class="form-control" name="station-lat"></input>
+            <div class="col-2">
+                <label for="cFloorInput" class="form-label">Floor</label>
+                <input id="cFloorInput" class="form-control" name="station-floor" type="number"></input>
             </div>
-            <div class="col-5">
+            <div class="col-4">
+                <label for="cLatitudeInput" class="form-label">Latitude</label>
+                <input id="cLatitudeInput" class="form-control" name="station-latitude" type="number" step="any"></input>
+            </div>
+            <div class="col-4">
                 <label for="cLongitudeInput" class="form-label">Longitude</label>
-                <input id="cLongitudeInput" class="form-control" name="station-long"></input>
+                <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any"></input>
             </div>
             <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
         </div>
@@ -81,15 +85,33 @@
         </div>
 
         <div class="row mb-3">
-            <div class="col-5">
-                <label for="dLatitudeInput" class="form-label">Latitude</label>
-                <input id="dLatitudeInput" class="form-control" name="dropoff-lat"></input>
+            <div class="col-2">
+                <label for="dFloorInput" class="form-label">Floor</label>
+                <input id="dFloorInput" class="form-control" name="dropoff-floor" type="number"></input>
             </div>
-            <div class="col-5">
+            <div class="col-4">
+                <label for="dLatitudeInput" class="form-label">Latitude</label>
+                <input id="dLatitudeInput" class="form-control" name="dropoff-latitude" type="number" step="any"></input>
+            </div>
+            <div class="col-4">
                 <label for="dLongitudeInput" class="form-label">Longitude</label>
-                <input id="dLongitudeInput" class="form-control" name="dropoff-long"></input>
+                <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any"></input>
             </div>
             <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-6">
+                <label for="departmentInput" class="form-label">Department</label>
+                <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name"></input>
+                <datalist id="departmentOptions">
+                    {% for department in departments %}
+                        <option>
+                            {{ department.name }}
+                        </option>
+                    {% endfor %}
+                </datalist>
+            </div>
         </div>
 
         <!-- Equipment Image -->
@@ -192,66 +214,73 @@
         const type_options = JSON.parse('{{ types_serial|safe }}')
         const location_options = JSON.parse('{{ locations_serial|safe }}')
         
-        function on_type_change(event) {
-            const description_field = document.getElementById('typeDescriptionInput')
-            // if the inputted type is one that already exists, populate description and disable input
-            for (let i = 0; i < type_options.length; i++) {
-                // inputted value matches ith type
-                if (type_options[i].fields.name === event.target.value) {
-                    description_field.value = type_options[i].fields.description
-                    description_field.setAttribute('disabled', '')
-                    return
+        function populate_all(elements_and_fields_array, option) {
+            elements_and_fields_array.forEach((item) => {
+                [element, field] = item
+                element.setAttribute('disabled', '')
+                // if field is empty, then just disable
+                if (field) {
+                    element.value = option.fields[field]
                 }
-            }
-            // if we change back to creating a new equipment type, reenable the description
-            if (description_field.hasAttribute('disabled')) {
-                description_field.value = '';
-                description_field.removeAttribute('disabled')
-            }
+            })
         }
 
-        function on_location_change_factory(prefix) {
-            // note: this is a curry-ed function; we do this so that we don't have to repeat for the current station and drop-off station inputs
-            // the prefix parameter is the prefix for the ids of the latitude and longitude inputs and the current location button
-            // wanring: for this to work, the ids of the elements must follow convention
-            const lat_field = document.getElementById(prefix + 'LatitudeInput')
-            const long_field = document.getElementById(prefix + 'LongitudeInput')
-            const curr_loc_btn = document.getElementById(prefix + 'CurrLocBtn')
-            return function(event) {
-                // if the inputted location is one that already exists, populate latitude and longitude and disable all input
-                for (let i = 0; i < location_options.length; i++) {
+        function depopulate_all(elements_and_fields_array) {
+            elements_and_fields_array.forEach((item) => {
+                [element, field] = item
+                element.removeAttribute('disabled')
+                if (field) {
+                    element.value = ''
+                }
+            })
+        }
+
+        function on_datalist_change_factory(elements_and_fields_array, options, target_element) {
+            // returns a function that:
+            // * if an input field has a value which matches the name of some element in options, for each tuple [element, field] in elements_and_fields_array,
+            //   populate element with the value option.fields[field] and disable element for input
+            // * if no input fields match and the first element in elements_and_fields_array is disabled, reenable all elements and populate with '' 
+            return function() {
+                for (let i = 0; i < options.length; i++) {
                     // inputted value matches ith type
-                    if (location_options[i].fields.name === event.target.value) {
-                        lat_field.value = location_options[i].fields.latitude
-                        long_field.value = location_options[i].fields.longitude
-                        lat_field.setAttribute('disabled', '')
-                        long_field.setAttribute('disabled', '')
-                        curr_loc_btn.setAttribute('disabled', '')
+                    if (options[i].fields.name === target_element.value) {
+                        populate_all(elements_and_fields_array, options[i])
                         return
                     }
                 }
                 // if we change back to creating a new location, reenable everything
-                if (lat_field.hasAttribute('disabled')) {
-                    lat_field.value = '';
-                    long_field.value = '';
-                    lat_field.removeAttribute('disabled', '')
-                    long_field.removeAttribute('disabled', '')
-                    curr_loc_btn.removeAttribute('disabled', '')
+                if (elements_and_fields_array[0][0].hasAttribute('disabled')) {
+                    depopulate_all(elements_and_fields_array)
                 }
             }
         }
 
         const type_name_input = document.getElementById('typeInput')
+        const type_elements_fields = [[document.getElementById('typeDescriptionInput'), 'description']]
+        const on_type_change = on_datalist_change_factory(type_elements_fields, type_options, type_name_input)
         type_name_input.addEventListener('change', on_type_change)
 
         const station_name_input = document.getElementById('stationInput')
-        const on_change_curr_loc = on_location_change_factory('c')
-        station_name_input.addEventListener('change', on_change_curr_loc)
+        const station_elements_fields = [[document.getElementById('cFloorInput'), 'floor'],
+                                            [document.getElementById('cLatitudeInput'), 'latitude'],
+                                            [document.getElementById('cLongitudeInput'), 'longitude'], 
+                                            [document.getElementById('cCurrLocBtn'), '']]
+        const on_station_change = on_datalist_change_factory(station_elements_fields, location_options, station_name_input)
+        station_name_input.addEventListener('change', on_station_change)
 
         const dropoff_name_input = document.getElementById('dropoffInput')
-        const on_change_dropoff = on_location_change_factory('d')
-        dropoff_name_input.addEventListener('change', on_change_dropoff)
+        const dropoff_elements_fields = [[document.getElementById('dFloorInput'), 'floor'],
+                                            [document.getElementById('dLatitudeInput'), 'latitude'],
+                                            [document.getElementById('dLongitudeInput'), 'longitude'], 
+                                            [document.getElementById('dCurrLocBtn'), '']]
+        const on_dropoff_change = on_datalist_change_factory(dropoff_elements_fields, location_options, dropoff_name_input)
+        dropoff_name_input.addEventListener('change', on_dropoff_change)
 
+        window.addEventListener('load', () => {
+            on_type_change()
+            on_station_change()
+            on_dropoff_change()
+        })
 
 
         // make use current location button set latitude and longitude
@@ -268,7 +297,7 @@
                 const error = () => {
                     console.warn('Geolocation denied')
                 }
-                navigator.geolocation.getCurrentPosition(success, error)
+                navigator.geolocation.getCurrentPosition(success, error, {enableHighAccuracy: true})
             }
         } 
         const station_btn = document.getElementById('cCurrLocBtn')

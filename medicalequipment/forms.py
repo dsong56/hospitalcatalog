@@ -1,5 +1,5 @@
 from django import forms
-from .models import UsageHistory, Equipment, Department
+from .models import UsageHistory, Equipment, Department, Type, Location
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -18,9 +18,10 @@ class SortForm(forms.Form):
             self.fields['latitude'].required = True
             self.fields['longitude'].required = True
 
-class LocationForm(forms.Form):
-    latitude = forms.FloatField()
-    longitude = forms.FloatField()
+class LocationForm(forms.ModelForm):
+    class Meta:
+        model = Location
+        fields = ['name', 'longitude', 'latitude', 'floor']
 
 class UsageHistoryForm(forms.ModelForm):
     class Meta:
@@ -41,3 +42,8 @@ class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
         fields = ['name']
+
+class TypeForm(forms.ModelForm):
+    class Meta:
+        model = Type
+        fields = ['name', 'description']

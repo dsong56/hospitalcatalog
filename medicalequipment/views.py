@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
@@ -254,31 +254,56 @@ class EquipmentListView(generic.ListView):
         context['error_message'] = self.error_message
         return context
 
+def lookup_type_or_create(prefix, post_data, model, model_form):
+    # if name corresponds to an equipment type which already exists, return that type
+    # otherwise, create a new equipment type, with checking
+    query = model.objects.filter(name__exact=post_data[f'{prefix}-name'])
+    if not query:
+        form = model_form(post_data, prefix=prefix)
+        return form.save(commit=False)
+    else:
+        return query.first()
+
+def save_all(list):
+    for item in list:
+        item.save()
+
 def equipment_create(request):
     types = Type.objects.all()  # Get all available equipment types
     departments = Department.objects.all()  # Get all available departments
     locations = Location.objects.all()  # Get all available locations
     dropoff_locations = Location.objects.all()
 
-    model = Equipment
-    template_name = 'equipment_form.html'
-    fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out']
-    success_url = reverse_lazy('librarian_dashboard')
-    if request.method == "POST" and request.FILES.get("image_file"):
-        form = EquipmentForm(request.POST)
-        image_file = request.FILES["image_file"]
+    if request.method == "POST":
+        logger.warning(request.POST)
+
+    if request.method == "POST" and request.FILES.get("image-file"):
+        type = lookup_type_or_create('type', request.POST, Type, TypeForm)
+        curr_location = lookup_type_or_create('station', request.POST, Location, LocationForm)
+        dropoff_location = lookup_type_or_create('dropoff', request.POST, Location, LocationForm)
+        department = lookup_type_or_create('department', request.POST, Department, DepartmentForm)
+
+        data = {
+            'type': type,
+            'department': department,
+            'location': curr_location,
+            'dropoff_location': dropoff_location,
+        }
+        form = EquipmentForm(data)
+        image_file = request.FILES["image-file"]
         filename = image_file.name
 
         # Upload the file
         file_url = upload_file_to_s3(image_file, filename)
-        equipment = form.save(commit=False)
         if file_url:
-
+            save_all([type, curr_location, dropoff_location, department])
+            equipment = form.save(commit=False)
             equipment.image = file_url
             equipment.save()
             return role_based_redirect(request)
         else:
             return JsonResponse({"error": "Upload failed"}, status=500)
+        
     return render(request, "equipment_form.html", {
         "types": types,
         "departments": departments,
