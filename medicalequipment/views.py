@@ -27,7 +27,7 @@ def medicalequipment(request):
 
 def success(request):
     # Pass the user's username or email to the template
-    user = request.user;
+    user = request.user
     print(f"User Information:\nUsername: {user.username}")
     print(f"Email: {user.email}")
     print(f"First Name: {user.first_name}")
@@ -42,7 +42,7 @@ def success(request):
     return render(request, 'success.html', context)
 
 def fail(request):
-    return render(request, "fail.html");
+    return render(request, "fail.html")
 
 
 def is_librarian(user):
