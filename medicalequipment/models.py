@@ -57,7 +57,7 @@ class UsageHistory(models.Model):
 
     def __str__(self):
 
-        return f"{self.user.username} used {self.equipment.make.name} from {self.start_time} to {self.end_time}"
+        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)

@@ -19,4 +19,7 @@ class Migration(migrations.Migration):
             old_name='make',
             new_name='type',
         ),
+
+
     ]
+
