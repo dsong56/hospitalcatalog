@@ -33,6 +33,8 @@
         {{ form.as_p }}
         <button type="submit">Submit Review</button>
     </form>
+{% else %}
+    <p><a href="{% url 'account_login' %}">Log in</a> to leave a review.</p>
 {% endif %}
 
 
