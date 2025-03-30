@@ -7,6 +7,15 @@
 {% load static %}
 
 {% block content %}
+<style>
+    .li-h-150 {
+        height: 150px;
+    }
+    .im-h-150 {
+        width: 150px; 
+        max-height: 150px;
+    }
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <form method="get">
     <div class="row mb-2">
@@ -75,25 +84,42 @@
         </div>
     </div>
 </form>
-
 <hr>
-<ul>
+
+<ul class="p-0 my-3 list-unstyled">
     {% for equipment in equipments %}
-        <br>
-            {{ equipment.type.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
-            <br>
-        <img src="{{ equipment.image }}" alt="Equipment Picture" width="200">
+        <li class="d-flex my-3 li-h-150">
+            <div class="col-auto me-3">
+                <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
+            </div>
+            <div class="col-8 text-truncate">
+                <h6 class="mb-1">{{ equipment.type.name }}</h6>
+                <div class="row mt-1 mb-2">
+                    <div class="col-auto text-truncate">
+                        At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
+                    </div>
+                    &bull;
+                    <div class="col-auto text-truncate">
+                        Owned by {{ equipment.department.name }}
+                    </div>
+                </div>
+                <div class="text-muted text-wrap mt-2 h-100">
+                    Description of make/model: {{ equipment.type.description }}
+                </div>
+            </div>
         </li>
     {% empty %}
         {% if error_message %}
-            <p><strong>{{ error_message }}</strong></p>
+            <li class="d-flex justify-content-center my-4 text-muted">
+                {{ error_message }}
+            </li>
         {% else %}
-            <li>No equipment found.</li>
+            <li class="d-flex justify-content-center my-4 text-muted">
+                No equipment found
+            </li>
         {% endif %}
     {% endfor %}
 </ul>
-
-<a href="{% url 'equipment_create' %}">Add New Equipment</a>
 
 <script>
     const findLoc = () => {
@@ -113,7 +139,7 @@
         navigator.geolocation.getCurrentPosition(success, error)
     }
 
-    Window.onload = findLoc()
+    window.addEventListener('load', findLoc)
 </script>
 
 {% endblock content %}
