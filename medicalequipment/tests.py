@@ -1,7 +1,8 @@
-from django.test import TestCase
+from django.test import TestCase, Client
 from medicalequipment.utils import haversine_distance
 from django.urls import reverse
-from medicalequipment.models import Equipment, Department, Location, Type
+from medicalequipment.models import Equipment, Department, Location, Type, ItemReview
+from django.contrib.auth.models import User
 import re
 
 # Create your tests here.
@@ -77,3 +78,89 @@ class EquipmentSearchTest(TestCase):
         equipment_list = response.context_data['equipments']
         self.assertEqual(response.status_code, 200)
         self.assertEqual(equipment_list, [self.item4, self.item2, self.item1, self.item3])
+
+class ReviewTests(TestCase):
+
+    def setUp(self):
+        self.client = Client()
+
+        self.user = User.objects.create_user(username="john", password="testpass")
+        self.other_user = User.objects.create_user(username="jane", password="testpass")
+
+        self.equipment_type = Type.objects.create(name="X-Ray Machine", description="Test device")
+        self.department = Department.objects.create(name="Radiology")
+        self.location = Location.objects.create(name="Room 101", latitude=0.0, longitude=0.0, floor="1")
+
+        self.equipment = Equipment.objects.create(
+            type=self.equipment_type,
+            department=self.department,
+            location=self.location,
+            dropoff_location=self.location,
+        )
+
+        self.review_url = reverse('equipment_detail', args=[self.equipment.id])
+
+    def test_review_submission_by_authenticated_user(self):
+        self.client.login(username="john", password="testpass")
+
+        response = self.client.post(self.review_url, {
+            'rating': 5,
+            'comment': 'Great equipment!',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ItemReview.objects.count(), 1)
+        review = ItemReview.objects.first()
+        self.assertEqual(review.comment, 'Great equipment!')
+        self.assertEqual(review.user, self.user)
+
+    def test_review_submission_blocked_for_unauthenticated_user(self):
+        response = self.client.post(self.review_url, {
+            'rating': 4,
+            'comment': 'Trying to sneak in a review'
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login", response.url)
+        self.assertEqual(ItemReview.objects.count(), 0)
+
+    def test_review_displayed_on_equipment_page(self):
+        ItemReview.objects.create(
+            equipment=self.equipment,
+            user=self.user,
+            rating=4,
+            comment="Nice tool"
+        )
+
+        response = self.client.get(self.review_url)
+        self.assertContains(response, "Nice tool")
+        self.assertContains(response, "4")
+
+    def test_user_can_delete_their_own_review(self):
+        review = ItemReview.objects.create(
+            equipment=self.equipment,
+            user=self.user,
+            rating=5,
+            comment="Solid"
+        )
+        delete_url = reverse('delete_review', args=[review.id])
+        self.client.login(username="john", password="testpass")
+
+        response = self.client.post(delete_url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(ItemReview.objects.filter(id=review.id).exists())
+
+    def test_user_cannot_delete_others_review(self):
+        review = ItemReview.objects.create(
+            equipment=self.equipment,
+            user=self.other_user,
+            rating=3,
+            comment="Nope"
+        )
+        delete_url = reverse('delete_review', args=[review.id])
+        self.client.login(username="john", password="testpass")
+
+        response = self.client.post(delete_url)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(ItemReview.objects.filter(id=review.id).exists())

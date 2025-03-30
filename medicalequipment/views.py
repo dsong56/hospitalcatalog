@@ -355,6 +355,9 @@ def equipment_detail(request, pk):
     reviews = equipment.reviews.order_by('-created_at')
 
     if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('account_login')  # or return 403 if you prefer
+
         form = ItemReviewForm(request.POST)
         if form.is_valid():
             review = form.save(commit=False)
