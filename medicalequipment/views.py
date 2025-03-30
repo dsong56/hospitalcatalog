@@ -6,8 +6,8 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm
-from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile
+from .forms import EquipmentForm, CollectionForm, ItemReviewForm
+from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
 from django.http import HttpResponseBadRequest
@@ -16,7 +16,6 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.http import JsonResponse
 from .models import Collection
-from .forms import CollectionForm
 
 import logging
 logger = logging.getLogger(__name__)
@@ -344,3 +343,37 @@ def delete_collection(request, pk):
 def collection_list(request):
     collections = Collection.objects.all()
     return render(request, 'collection_list.html', {'collections': collections})
+
+@csrf_protect
+def equipment_detail(request, pk):
+    equipment = get_object_or_404(Equipment, pk=pk)
+    reviews = equipment.reviews.order_by('-created_at')
+
+    if request.method == 'POST':
+        form = ItemReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.equipment = equipment
+            review.user = request.user
+            review.save()
+            return redirect('equipment_detail', pk=equipment.pk)
+    else:
+        form = ItemReviewForm()
+
+    return render(request, 'equipment_detail.html', {
+        'equipment': equipment,
+        'reviews': reviews,
+        'form': form
+    })
+
+
+@login_required
+def delete_review(request, review_id):
+    review = get_object_or_404(ItemReview, pk=review_id)
+    
+    if review.user != request.user:
+        return HttpResponseForbidden("You can only delete your own reviews.")
+
+    equipment_id = review.equipment.id
+    review.delete()
+    return redirect('equipment_detail', pk=equipment_id)

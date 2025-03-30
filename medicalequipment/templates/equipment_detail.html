@@ -1,12 +1,27 @@
-<div>Make/Model: {{ object.type }}</div>
-<div>Current Location: {{ object.location }}</div>
-<div>Drop-off Location: {{ object.dropoff_location }}</div>
-<div>Department: {{ object.department }}</div>
+<div>Make/Model: {{ equipment.type }}</div>
+<div>Current Location: {{ equipment.location }}</div>
+<div>Drop-off Location: {{ equipment.dropoff_location }}</div>
+<div>Department: {{ equipment.department }}</div>
 <button id="gen_qr_btn">Generate QR Code?</button>
 <div id="qrcontainer" style="visibility:hidden">
     <div id="qrcode"></div>
     <button id="print_btn">Print</button>   
 </div>
+
+{% for review in reviews %}
+    <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+        <strong>{{ review.user.username }}</strong> - {{ review.rating }}⭐
+        <p>{{ review.comment }}</p>
+        <small>{{ review.created_at }}</small>
+
+        {% if review.user == user %}
+            <form method="post" action="{% url 'delete_review' review.id %}" style="margin-top: 5px;">
+                {% csrf_token %}
+                <button type="submit">Delete</button>
+            </form>
+        {% endif %}
+    </div>
+{% endfor %}
 
 <script>
     const gen_qr = () => {

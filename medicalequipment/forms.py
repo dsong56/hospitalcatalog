@@ -5,7 +5,7 @@ from . import models
 from .models import UsageHistory, Equipment, Department
 from .models import Collection
 from django import forms
-from .models import Collection
+from .models import Collection, ItemReview
 
 
 
@@ -67,3 +67,8 @@ class CollectionForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+class ItemReviewForm(forms.ModelForm):
+    class Meta:
+        model = ItemReview
+        fields = ['rating', 'comment']

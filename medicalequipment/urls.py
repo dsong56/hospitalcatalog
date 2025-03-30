@@ -18,6 +18,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from medicalequipment import views
+from . import views
 from .views import (medicalequipment, success, fail,
                     role_based_redirect, patron_dashboard,
                     librarian_dashboard, add_usage, view_usage,
@@ -48,8 +49,9 @@ urlpatterns = [
     path('collections/create/', views.create_collection, name='create_collection'),
     path('collections/<int:pk>/edit/', views.edit_collection, name='edit_collection'),
     path('collections/<int:pk>/delete/', views.delete_collection, name='delete_collection'),
-    path('<int:pk>/', EquipmentDetailView.as_view(), name="equipment_detail"), 
+    path('<int:pk>/', views.equipment_detail, name="equipment_detail"), 
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
-    path("upload/", UploadPfp, name="upload")
+    path("upload/", UploadPfp, name="upload"),
+    path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
 ]
 
