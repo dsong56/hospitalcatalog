@@ -43,11 +43,18 @@ class Equipment(models.Model):
     location = models.ForeignKey(Location, on_delete=models.CASCADE)
     dropoff_location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="dropoff_location")
     is_checked_out = models.BooleanField(default=False)
+    clean_status = models.BooleanField(default = True)
     image = models.URLField(max_length=200,
                              default="https://medicalequipment.s3.us-east-1.amazonaws.com/default-item.png")
 
     def __str__(self):
-        return f"{self.type.name} ({self.department.name}) - {self.location}"
+        return f"{self.type.name} ({self.department.name}) - {self.location} - {self.clean_status}"
+
+class CleanStatus(models.Model):
+     name = models.CharField(max_length=200, unique=True)
+ 
+     def __str__(self):
+         return self.name
 
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)

@@ -53,5 +53,6 @@ urlpatterns = [
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
     path("upload/", UploadPfp, name="upload"),
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
+    path('equipment/<int:equipment_id>/update_status/', views.update_equipment_status, name='update_equipment_status')
 ]
 

@@ -1,5 +1,5 @@
 from django import forms
-from gunicorn.config import User
+# from gunicorn.config import User
 
 from . import models
 from .models import UsageHistory, Equipment, Department
@@ -43,7 +43,7 @@ class UsageHistoryForm(forms.ModelForm):
 class EquipmentForm(forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out']
+        fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out', 'clean_status']
 
 class DepartmentForm(forms.ModelForm):
     class Meta:

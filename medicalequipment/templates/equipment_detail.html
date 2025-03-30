@@ -8,6 +8,19 @@
     <button id="print_btn">Print</button>   
 </div>
 
+{% if user.groups.all|length > 0 %}
+    {% for group in user.groups.all %}
+        {% if group.name == "Librarian" %}
+            <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
+                {% csrf_token %}
+                <label for="clean_status">Clean:</label>
+                <input type="checkbox" name="clean_status" id="clean_status" {% if equipment.clean_status %}checked{% endif %}>
+                <button type="submit">Update</button>
+            </form>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
 <h3>Ratings & Comments</h3>
 
 {% for review in reviews %}

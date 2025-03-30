@@ -31,11 +31,20 @@
 
 <ul>
     {% for equipment in equipments %}
-        <br>
-            {{ equipment.type.name }} - {{ equipment.department.name }} - Location: {{ equipment.location }}
-            <br>
-        <img src="{{ equipment.image }}" alt="Equipment Picture" width="200">
+        <li>
+            <strong>{{ equipment.type.name }}</strong> - {{ equipment.department.name }} - Location: {{ equipment.location }}<br>
+            
+            <img src="{{ equipment.image }}" alt="Equipment Picture" width="200">
+            
+            <div>
+                {% if equipment.clean_status %}
+                    <span class="tag is-success">Clean - Ready to Use</span>
+                {% else %}
+                    <span class="tag is-danger">Not Clean</span>
+                {% endif %}
+            </div>
         </li>
+        <br>
     {% empty %}
         {% if error_message %}
             <p><strong>{{ error_message }}</strong></p>
