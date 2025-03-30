@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>All Collections</h2>
+    <a href="{% url 'create_collection' %}" class="btn btn-success mb-3">Create New Collection</a>
+    <ul class="list-group">
+      {% for collection in collections %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ collection.name }}</strong> — {{ collection.description }}
+            <br>
+            <small>Created by: {{ collection.creator.username }}</small>
+          </div>
+          {% if collection.creator == user %}
+            <div>
+              <a href="{% url 'edit_collection' collection.pk %}" class="btn btn-sm btn-primary">Edit</a>
+              <a href="{% url 'delete_collection' collection.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </div>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="list-group-item">No collections found.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

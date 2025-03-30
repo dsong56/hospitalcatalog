@@ -1,5 +1,13 @@
 from django import forms
+from gunicorn.config import User
+
+from . import models
 from .models import UsageHistory, Equipment, Department
+from .models import Collection
+from django import forms
+from .models import Collection
+
+
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -41,3 +49,21 @@ class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
         fields = ['name']
+
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['name', 'description']
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if self.user:
+            instance.creator = self.user
+        if commit:
+            instance.save()
+        return instance

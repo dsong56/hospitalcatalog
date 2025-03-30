@@ -10,6 +10,7 @@ from django.core.files.base import ContentFile
 from storages.backends.s3boto3 import S3Boto3Storage
 from django.conf import settings
 
+
 from medicalequipment.settings import AWS_S3_CUSTOM_DOMAIN
 
 
@@ -55,11 +56,17 @@ class UsageHistory(models.Model):
     end_time = models.DateTimeField()
 
     def __str__(self):
+
         return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
-    
+
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE) 
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     image = models.URLField(default=f"https://{settings.AWS_S3_CUSTOM_DOMAIN}/default.jpg", max_length=200)
+    role = models.CharField(max_length=20, choices=[('patron', 'Patron'), ('librarian', 'Librarian')], default='patron')
+
+    def __str__(self):
+        return self.user.username
+
 
 class Upload(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)
@@ -76,5 +83,17 @@ def assign_user_group(user):
     if not user.groups.filter(name="Patron").exists():
         user.groups.add(patron_group)
 
+class Collection(models.Model):
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    is_public = models.BooleanField(default=True)
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
 
+    def save(self, *args, **kwargs):
+        if hasattr(self.creator, 'userprofile') and self.creator.userprofile.role == 'patron':
+            self.is_public = True
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
 
