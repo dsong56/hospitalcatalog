@@ -15,6 +15,7 @@ import boto3
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.http import JsonResponse
+from django.core import serializers
 
 import logging
 logger = logging.getLogger(__name__)
@@ -283,6 +284,8 @@ def equipment_create(request):
         "departments": departments,
         "locations": locations,
         "dropoff_locations": dropoff_locations,
+        "types_serial": serializers.serialize("json", types),
+        "locations_serial": serializers.serialize("json", locations),
     })
 
 class DepartmentCreateView(generic.CreateView):
