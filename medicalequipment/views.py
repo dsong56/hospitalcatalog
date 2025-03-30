@@ -16,6 +16,11 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.http import JsonResponse
 from .models import Collection
+from django.views.decorators.csrf import csrf_protect
+from django.http import HttpResponseForbidden
+
+
+
 
 import logging
 logger = logging.getLogger(__name__)
