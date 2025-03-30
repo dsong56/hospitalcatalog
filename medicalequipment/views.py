@@ -280,7 +280,11 @@ def equipment_create(request):
     if request.method == "POST" and request.FILES.get("image-file"):
         type = lookup_type_or_create('type', request.POST, Type, TypeForm)
         curr_location = lookup_type_or_create('station', request.POST, Location, LocationForm)
-        dropoff_location = lookup_type_or_create('dropoff', request.POST, Location, LocationForm)
+        # this is to ensure uniqueness of name for location, if we ever want that
+        if request.POST['station-name'] == request.POST['dropoff-name']:
+            dropoff_location = curr_location
+        else:
+            dropoff_location = lookup_type_or_create('dropoff', request.POST, Location, LocationForm)
         department = lookup_type_or_create('department', request.POST, Department, DepartmentForm)
 
         data = {
