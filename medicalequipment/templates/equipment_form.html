@@ -62,14 +62,14 @@
 
         <div class="row mb-3">
             <div class="col-5">
-                <label for="latitudeInput" class="form-label">Latitude</label>
-                <input id="latitudeInput" class="form-control" name="station-lat"></input>
+                <label for="cLatitudeInput" class="form-label">Latitude</label>
+                <input id="cLatitudeInput" class="form-control" name="station-lat"></input>
             </div>
             <div class="col-5">
-                <label for="longitudeInput" class="form-label">Longitude</label>
-                <input id="longitudeInput" class="form-control" name="station-long"></input>
+                <label for="cLongitudeInput" class="form-label">Longitude</label>
+                <input id="cLongitudeInput" class="form-control" name="station-long"></input>
             </div>
-            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="stationBtn">Use Current Location</button>
+            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
         </div>
 
         <!-- Drop-off Location -->
@@ -89,7 +89,7 @@
                 <label for="dLongitudeInput" class="form-label">Longitude</label>
                 <input id="dLongitudeInput" class="form-control" name="dropoff-long"></input>
             </div>
-            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dropoffBtn">Use Current Location</button>
+            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
         </div>
 
         <!-- Equipment Image -->
@@ -210,8 +210,13 @@
             }
         }
 
-        function on_location_change_factory(lat_field, long_field, btn) {
-            // note: this is a curryed function; we do this so that we don't have to repeat for the current station and drop-off station inputs
+        function on_location_change_factory(prefix) {
+            // note: this is a curry-ed function; we do this so that we don't have to repeat for the current station and drop-off station inputs
+            // the prefix parameter is the prefix for the ids of the latitude and longitude inputs and the current location button
+            // wanring: for this to work, the ids of the elements must follow convention
+            const lat_field = document.getElementById(prefix + 'LatitudeInput')
+            const long_field = document.getElementById(prefix + 'LongitudeInput')
+            const curr_loc_btn = document.getElementById(prefix + 'CurrLocBtn')
             return function(event) {
                 // if the inputted location is one that already exists, populate latitude and longitude and disable all input
                 for (let i = 0; i < location_options.length; i++) {
@@ -221,7 +226,7 @@
                         long_field.value = location_options[i].fields.longitude
                         lat_field.setAttribute('disabled', '')
                         long_field.setAttribute('disabled', '')
-                        btn.setAttribute('disabled', '')
+                        curr_loc_btn.setAttribute('disabled', '')
                         return
                     }
                 }
@@ -231,7 +236,7 @@
                     long_field.value = '';
                     lat_field.removeAttribute('disabled', '')
                     long_field.removeAttribute('disabled', '')
-                    btn.removeAttribute('disabled', '')
+                    curr_loc_btn.removeAttribute('disabled', '')
                 }
             }
         }
@@ -239,19 +244,40 @@
         const type_name_input = document.getElementById('typeInput')
         type_name_input.addEventListener('change', on_type_change)
 
-        const curr_location_input = document.getElementById('stationInput')
-        const c_lat_input = document.getElementById('latitudeInput')
-        const c_long_input = document.getElementById('longitudeInput')
-        const c_btn = document.getElementById('stationBtn')
-        const on_change_curr_loc = on_location_change_factory(c_lat_input, c_long_input, c_btn)
-        curr_location_input.addEventListener('change', on_change_curr_loc)
+        const station_name_input = document.getElementById('stationInput')
+        const on_change_curr_loc = on_location_change_factory('c')
+        station_name_input.addEventListener('change', on_change_curr_loc)
 
-        const dropoff_input = document.getElementById('dropoffInput')
-        const d_lat_input = document.getElementById('dLatitudeInput')
-        const d_long_input = document.getElementById('dLongitudeInput')
-        const d_btn = document.getElementById('dropoffBtn')
-        const on_change_dropoff = on_location_change_factory(d_lat_input, d_long_input, d_btn)
-        dropoff_input.addEventListener('change', on_change_dropoff)
+        const dropoff_name_input = document.getElementById('dropoffInput')
+        const on_change_dropoff = on_location_change_factory('d')
+        dropoff_name_input.addEventListener('change', on_change_dropoff)
+
+
+
+        // make use current location button set latitude and longitude
+        function on_curr_loc_btn_click_factory(prefix) {
+            // like with on_location_change_factory, this is a curry-ed function
+            const lat_field = document.getElementById(prefix + 'LatitudeInput')
+            const long_field = document.getElementById(prefix + 'LongitudeInput')
+            return function() {
+                const success = (position) => {
+                    // set long and lat value to long and lat
+                    lat_field.value = position.coords.latitude
+                    long_field.value = position.coords.longitude
+                }
+                const error = () => {
+                    console.warn('Geolocation denied')
+                }
+                navigator.geolocation.getCurrentPosition(success, error)
+            }
+        } 
+        const station_btn = document.getElementById('cCurrLocBtn')
+        const on_station_btn_click = on_curr_loc_btn_click_factory('c')
+        station_btn.addEventListener('click', on_station_btn_click)
+
+        const dropoff_btn = document.getElementById('dCurrLocBtn')
+        const on_dropoff_btn_click = on_curr_loc_btn_click_factory('d')
+        dropoff_btn.addEventListener('click', on_dropoff_btn_click)
     </script>
 </body>
 {% endblock content %}
