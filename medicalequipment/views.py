@@ -6,16 +6,17 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm
-from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm
+from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
 from django.http import HttpResponseBadRequest
 import boto3
 from django.conf import settings
 from django.core.files.storage import default_storage
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.core import serializers
+from django.views.decorators.csrf import csrf_protect
 
 import logging
 logger = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ def medicalequipment(request):
 
 def success(request):
     # Pass the user's username or email to the template
-    user = request.user;
+    user = request.user
     print(f"User Information:\nUsername: {user.username}")
     print(f"Email: {user.email}")
     print(f"First Name: {user.first_name}")
@@ -42,8 +43,7 @@ def success(request):
     return render(request, 'success.html', context)
 
 def fail(request):
-    return render(request, "fail.html");
-
+    return render(request, "fail.html")
 
 def is_librarian(user):
     if user.groups.filter(name="Librarian").exists():
@@ -215,6 +215,7 @@ class EquipmentListView(generic.ListView):
         department_id = self.request.GET.get('department', None)
         search_query = self.request.GET.get('search', None)
         location_id = self.request.GET.get('location', None)
+        clean_id = self.request.GET.get('clean', None)
 
         if department_id:
             queryset = queryset.filter(department_id=department_id)
@@ -224,6 +225,9 @@ class EquipmentListView(generic.ListView):
 
         if location_id:
             queryset = queryset.filter(location_id=location_id)
+        
+        if clean_id:
+            queryset = queryset.filter(clean_id=clean_id)
 
         # Sorting
         sortby = self.request.GET.get('sortby', None)
@@ -257,9 +261,12 @@ class EquipmentListView(generic.ListView):
 def lookup_type_or_create(prefix, post_data, model, model_form):
     # if name corresponds to an equipment type which already exists, return that type
     # otherwise, create a new equipment type, with checking
+    # returns none if the form is not valid
     query = model.objects.filter(name__exact=post_data[f'{prefix}-name'])
     if not query:
         form = model_form(post_data, prefix=prefix)
+        if not form.is_valid():
+            return None
         return form.save(commit=False)
     else:
         return query.first()
@@ -274,10 +281,26 @@ def equipment_create(request):
     locations = Location.objects.all()  # Get all available locations
     dropoff_locations = Location.objects.all()
 
-    if request.method == "POST":
-        logger.warning(request.POST)
+    # context = {
+    #     "form": form,
+    #     "types": types,
+    #     "departments": departments,
+    #     "locations": locations,
+    #     "dropoff_locations": dropoff_locations,
+    #     "types_serial": serializers.serialize("json", types),
+    #     "locations_serial": serializers.serialize("json", locations),
+    # }
 
-    if request.method == "POST" and request.FILES.get("image-file"):
+    context = {
+        "types": types,
+        "departments": departments,
+        "locations": locations,
+        "dropoff_locations": dropoff_locations,
+        "types_serial": serializers.serialize("json", types),
+        "locations_serial": serializers.serialize("json", locations),
+    }
+
+    if request.method == "POST":
         type = lookup_type_or_create('type', request.POST, Type, TypeForm)
         curr_location = lookup_type_or_create('station', request.POST, Location, LocationForm)
         # this is to ensure uniqueness of name for location, if we ever want that
@@ -287,35 +310,39 @@ def equipment_create(request):
             dropoff_location = lookup_type_or_create('dropoff', request.POST, Location, LocationForm)
         department = lookup_type_or_create('department', request.POST, Department, DepartmentForm)
 
-        data = {
+        # if any of the forms for the sub-models are not valid, don't submit
+        # TODO: add response to users about what they did wrong with widgets?
+        if not type or not curr_location or not dropoff_location or not department:
+            return redirect('equipment_create')
+
+        equipment_data = {
             'type': type,
             'department': department,
             'location': curr_location,
             'dropoff_location': dropoff_location,
         }
-        form = EquipmentForm(data)
-        image_file = request.FILES["image-file"]
-        filename = image_file.name
+        form = EquipmentForm(equipment_data)
 
-        # Upload the file
-        file_url = upload_file_to_s3(image_file, filename)
-        if file_url:
-            save_all([type, curr_location, dropoff_location, department])
-            equipment = form.save(commit=False)
-            equipment.image = file_url
-            equipment.save()
-            return role_based_redirect(request)
-        else:
-            return JsonResponse({"error": "Upload failed"}, status=500)
-        
-    return render(request, "equipment_form.html", {
-        "types": types,
-        "departments": departments,
-        "locations": locations,
-        "dropoff_locations": dropoff_locations,
-        "types_serial": serializers.serialize("json", types),
-        "locations_serial": serializers.serialize("json", locations),
-    })
+        # again, if something isn't valid reset page; todo also applies here
+        if not form.is_valid():
+            return redirect('equipment_create')
+
+        image_file = request.FILES.get("image_file")
+        if image_file: # upload image if one exists
+            filename = image_file.name
+            file_url = upload_file_to_s3(image_file, filename)
+            if not file_url:
+                messages.error(request, "Image upload failed.")
+                return redirect('equipment_create')
+
+        equipment = form.save(commit=False)
+        equipment.image = file_url
+        equipment.clean_status = request.POST.get('clean_status') == 'on'
+
+        save_all([type, curr_location, dropoff_location, department])
+        equipment.save()
+        return redirect('equipment_list')  # redirect to the equipment list after successful save
+    return render(request, "equipment_form.html", context)
 
 class DepartmentCreateView(generic.CreateView):
     model = Department
@@ -334,3 +361,96 @@ class LocationCreateView(generic.CreateView):
     template_name = 'location_form.html'
     fields = ['name', 'latitude', 'longitude', 'floor']
     success_url = reverse_lazy('librarian_dashboard')
+
+@login_required
+def create_collection(request):
+    if request.method == 'POST':
+        form = CollectionForm(request.POST, user=request.user)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.creator = request.user
+            collection.save()
+            return redirect('collection_list')
+    else:
+        form = CollectionForm(user=request.user)
+    return render(request, 'collection_form.html', {'form': form})
+
+@login_required
+def edit_collection(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if collection.creator != request.user:
+        return render(request, 'fail.html')
+    form = CollectionForm(request.POST or None, instance=collection, user=request.user)
+    if form.is_valid():
+        form.save()
+        return redirect('collection_list')
+    return render(request, 'collection_form.html', {'form': form})
+
+@login_required
+def delete_collection(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if collection.creator != request.user:
+        return render(request, 'fail.html')
+    if request.method == 'POST':
+        collection.delete()
+        messages.success(request, "Collection deleted successfully.")
+        return redirect('collection_list')
+    return render(request, 'confirm_delete.html', {'collection': collection})
+
+@login_required
+def collection_list(request):
+    collections = Collection.objects.all()
+    return render(request, 'collection_list.html', {'collections': collections})
+
+@csrf_protect
+def equipment_detail(request, pk):
+    equipment = get_object_or_404(Equipment, pk=pk)
+    reviews = equipment.reviews.order_by('-created_at')
+
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('account_login')  # or return 403 if you prefer
+
+        form = ItemReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.equipment = equipment
+            review.user = request.user
+            review.save()
+            return redirect('equipment_detail', pk=equipment.pk)
+    else:
+        form = ItemReviewForm()
+
+    return render(request, 'equipment_detail.html', {
+        'equipment': equipment,
+        'reviews': reviews,
+        'form': form
+    })
+
+@login_required
+def update_equipment_status(request, equipment_id):
+    equipment = get_object_or_404(Equipment, id=equipment_id)
+
+    if not request.user.groups.filter(name="Librarian").exists():  # only librarians can update status of Clean/Unclean
+        return redirect('equipment_detail', equipment_id=equipment.id)
+
+    if request.method == "POST":
+        form = EquipmentForm(request.POST, instance=equipment)
+        if form.is_valid():
+            form.save()
+            return redirect('equipment_detail', equipment_id=equipment.id)
+    else:
+        form = EquipmentForm(instance=equipment)
+
+    return redirect('equipment_detail', pk=equipment_id)
+
+@login_required
+def delete_review(request, review_id):
+    review = get_object_or_404(ItemReview, pk=review_id)
+    
+    if review.user != request.user:
+        return HttpResponseForbidden("You can only delete your own reviews.")
+
+    equipment_id = review.equipment.id
+    review.delete()
+    return redirect('equipment_detail', pk=equipment_id)

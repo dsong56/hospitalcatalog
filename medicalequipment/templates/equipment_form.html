@@ -27,7 +27,7 @@
         <div class="row mb-3">
             <div class="col-6">
                 <label for="typeInput" class="form-label">Equipment Make/Model</label>
-                <input id="typeInput" class="form-control" list="typeOptions" name="type-name"></input>
+                <input id="typeInput" class="form-control" list="typeOptions" name="type-name">
                 <datalist id="typeOptions">
                     {% for type in types %}
                         <option>
@@ -49,7 +49,7 @@
         <div class="row mb-3">
             <div class="col-6">
                 <label for="stationInput" class="form-label">Current Station</label>
-                <input id="stationInput" class="form-control" list="stationOptions" name="station-name"></input>
+                <input id="stationInput" class="form-control" list="stationOptions" name="station-name">
                 <datalist id="stationOptions">
                     {% for location in locations %}
                         <option>
@@ -63,15 +63,15 @@
         <div class="row mb-3">
             <div class="col-2">
                 <label for="cFloorInput" class="form-label">Floor</label>
-                <input id="cFloorInput" class="form-control" name="station-floor" type="number"></input>
+                <input id="cFloorInput" class="form-control" name="station-floor" type="number">
             </div>
             <div class="col-4">
                 <label for="cLatitudeInput" class="form-label">Latitude</label>
-                <input id="cLatitudeInput" class="form-control" name="station-latitude" type="number" step="any"></input>
+                <input id="cLatitudeInput" class="form-control" name="station-latitude" type="number" step="any">
             </div>
             <div class="col-4">
                 <label for="cLongitudeInput" class="form-label">Longitude</label>
-                <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any"></input>
+                <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any">
             </div>
             <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
         </div>
@@ -80,22 +80,22 @@
         <div class="row mb-3">
             <div class="col-6">
                 <label for="dropoffInput" class="form-label">Recommended Drop-off Station</label>
-                <input id="dropoffInput" class="form-control" list="stationOptions" name="dropoff-name"></input>
+                <input id="dropoffInput" class="form-control" list="stationOptions" name="dropoff-name">
             </div>
         </div>
 
         <div class="row mb-3">
             <div class="col-2">
                 <label for="dFloorInput" class="form-label">Floor</label>
-                <input id="dFloorInput" class="form-control" name="dropoff-floor" type="number"></input>
+                <input id="dFloorInput" class="form-control" name="dropoff-floor" type="number">
             </div>
             <div class="col-4">
                 <label for="dLatitudeInput" class="form-label">Latitude</label>
-                <input id="dLatitudeInput" class="form-control" name="dropoff-latitude" type="number" step="any"></input>
+                <input id="dLatitudeInput" class="form-control" name="dropoff-latitude" type="number" step="any">
             </div>
             <div class="col-4">
                 <label for="dLongitudeInput" class="form-label">Longitude</label>
-                <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any"></input>
+                <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any">
             </div>
             <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
         </div>
@@ -103,7 +103,7 @@
         <div class="row mb-3">
             <div class="col-6">
                 <label for="departmentInput" class="form-label">Department</label>
-                <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name"></input>
+                <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name">
                 <datalist id="departmentOptions">
                     {% for department in departments %}
                         <option>
@@ -114,11 +114,22 @@
             </div>
         </div>
 
+        <div class="row mb-3">
+            <div class="col-2">
+                <input type="checkbox" class="btn-check" id="cleanCheck" checked autocomplete="off" name="clean_status">
+                <label class="btn btn-primary w-100" for="cleanCheck" id="cleanLabel">Clean</label>
+            </div>
+            <div class="col-2">
+                <input type="checkbox" class="btn-check" id="checkedOutCheck" autocomplete="off" name="is_checked_out">
+                <label class="btn btn-primary w-100" for="checkedOutCheck" id="checkedOutLabel">Available</label>
+            </div>
+        </div>
+
         <!-- Equipment Image -->
         <div class="row mb-3">
             <div class="col-6">
                 <label for="imageInput" class="form-label">Equipment Image</label>
-                <input id="imageInput" class="form-control" type="file" name="image-file"></input>
+                <input id="imageInput" class="form-control" type="file" name="image-file">
             </div>
         </div>
 
@@ -191,6 +202,13 @@
         </div>
 
         <div class="field">
+            <label class="checkbox">
+                <input type="checkbox" name="clean_status" {% if equipment.clean_status %}checked{% endif %}>
+                Clean?
+            </label>
+        </div>
+
+        <div class="field">
             <div class="control">
                 <div class="file">
                     <label class="file-label">
@@ -201,7 +219,17 @@
                     </label>
                 </div>
             </div>
-        </div> -->
+        </div>
+
+        <div class="field">
+            <div class="control">
+                <button type="submit" class="button is-primary">Save Equipment</button>
+            </div>
+        </div>
+    </form>
+
+    <br>
+    <a href="{% url 'equipment_list' %}" class="button is-light">Cancel</a> -->
 
         <div class="my-5">
             <button type="submit" class="btn btn-primary">Submit</button>
@@ -307,6 +335,35 @@
         const dropoff_btn = document.getElementById('dCurrLocBtn')
         const on_dropoff_btn_click = on_curr_loc_btn_click_factory('d')
         dropoff_btn.addEventListener('click', on_dropoff_btn_click)
+
+
+        function on_check_factory(unchecked_text, unchecked_class, checked_text, checked_class, label) {
+            return function(event) {
+                if (event.currentTarget.checked) {
+                    if (checked_class && unchecked_class) {
+                        label.classList.add(checked_class)
+                        label.classList.remove(unchecked_class)
+                    }
+                    label.textContent = checked_text
+                }
+                else {
+                    if (checked_class && unchecked_class) {
+                        label.classList.add(unchecked_class)
+                        label.classList.remove(checked_class)
+                    }
+                    label.textContent = unchecked_text
+                }
+            }
+        }
+        const clean_check = document.getElementById('cleanCheck')
+        const clean_label = document.getElementById('cleanLabel')
+        const on_clean_change = on_check_factory('Dirty', 'btn-danger', 'Clean', 'btn-success', clean_label)
+        clean_check.addEventListener('change', on_clean_change)
+
+        const checked_out_check = document.getElementById('checkedOutCheck')
+        const checked_out_label = document.getElementById('checkedOutLabel')
+        const on_checked_out_change = on_check_factory('Available', '', 'Checked Out', '', checked_out_label)
+        checked_out_check.addEventListener('change', on_checked_out_change)
     </script>
 </body>
 {% endblock content %}

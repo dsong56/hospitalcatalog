@@ -10,6 +10,7 @@ from django.core.files.base import ContentFile
 from storages.backends.s3boto3 import S3Boto3Storage
 from django.conf import settings
 
+
 from medicalequipment.settings import AWS_S3_CUSTOM_DOMAIN
 
 
@@ -42,11 +43,18 @@ class Equipment(models.Model):
     location = models.ForeignKey(Location, on_delete=models.CASCADE)
     dropoff_location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="dropoff_location")
     is_checked_out = models.BooleanField(default=False)
+    clean_status = models.BooleanField(default = True)
     image = models.URLField(max_length=200,
                              default="https://medicalequipment.s3.us-east-1.amazonaws.com/default-item.png")
 
     def __str__(self):
-        return f"{self.type.name} ({self.department.name}) - {self.location}"
+        return f"{self.type.name} ({self.department.name}) - {self.location} - {self.clean_status}"
+
+class CleanStatus(models.Model):
+     name = models.CharField(max_length=200, unique=True)
+ 
+     def __str__(self):
+         return self.name
 
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -55,11 +63,17 @@ class UsageHistory(models.Model):
     end_time = models.DateTimeField()
 
     def __str__(self):
+
         return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
-    
+
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE) 
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     image = models.URLField(default=f"https://{settings.AWS_S3_CUSTOM_DOMAIN}/default.jpg", max_length=200)
+    role = models.CharField(max_length=20, choices=[('patron', 'Patron'), ('librarian', 'Librarian')], default='patron')
+
+    def __str__(self):
+        return self.user.username
+
 
 class Upload(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)
@@ -76,5 +90,26 @@ def assign_user_group(user):
     if not user.groups.filter(name="Patron").exists():
         user.groups.add(patron_group)
 
+class Collection(models.Model):
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    is_public = models.BooleanField(default=True)
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
 
+    def save(self, *args, **kwargs):
+        if hasattr(self.creator, 'userprofile') and self.creator.userprofile.role == 'patron':
+            self.is_public = True
+        super().save(*args, **kwargs)
 
+    def __str__(self):
+        return self.name
+
+class ItemReview(models.Model):
+    equipment = models.ForeignKey('Equipment', on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(choices=[(i, i) for i in range(1, 6)])  # 1 to 5 stars
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.equipment} - {self.rating}⭐ by {self.user.username}"

@@ -1,5 +1,8 @@
 from django import forms
-from .models import UsageHistory, Equipment, Department, Type, Location
+# from gunicorn.config import User
+
+from . import models
+from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -36,7 +39,7 @@ class UsageHistoryForm(forms.ModelForm):
 class EquipmentForm(forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out']
+        fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out', 'clean_status']
 
 class DepartmentForm(forms.ModelForm):
     class Meta:
@@ -47,3 +50,25 @@ class TypeForm(forms.ModelForm):
     class Meta:
         model = Type
         fields = ['name', 'description']
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['name', 'description']
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if self.user:
+            instance.creator = self.user
+        if commit:
+            instance.save()
+        return instance
+
+class ItemReviewForm(forms.ModelForm):
+    class Meta:
+        model = ItemReview
+        fields = ['rating', 'comment']

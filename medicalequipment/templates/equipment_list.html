@@ -96,6 +96,14 @@
                 <h6 class="mb-1">{{ equipment.type.name }}</h6>
                 <div class="row mt-1 mb-2">
                     <div class="col-auto text-truncate">
+                        {% if equipment.clean_status %}
+                            Clean and Ready
+                        {% else %}
+                            Dirty 
+                        {% endif %}
+                    </div>
+                    &bull;
+                    <div class="col-auto text-truncate">
                         At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
                     </div>
                     &bull;
@@ -108,6 +116,7 @@
                 </div>
             </div>
         </li>
+        <br>
     {% empty %}
         {% if error_message %}
             <li class="d-flex justify-content-center my-4 text-muted">
