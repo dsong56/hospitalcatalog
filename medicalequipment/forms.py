@@ -38,8 +38,9 @@ class UsageHistoryForm(forms.ModelForm):
             'equipment': forms.Select(attrs={'class': 'form-control', 'id': 'id_equipment'}),
             'start_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_start_time', 'type': 'datetime-local'}),
             'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_end_time', 'type': 'datetime-local'}),
-            'returned_condition': forms.Select(attrs={'class': 'form-control', 'id': 'id_returned_condition'})
+            'returned_condition': forms.Select(attrs={'class': 'form-control', 'id': 'id_returned_condition'}),  # Dropdown for condition
         }
+
         
 class EquipmentForm(forms.ModelForm):
     class Meta:

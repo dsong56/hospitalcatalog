@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Deletion{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Confirm Deletion</h2>
+
+    <p>Are you sure you want to delete the following usage record?</p>
+
+    <ul>
+        <li><strong>Equipment:</strong> {{ usage.equipment }}</li>
+        <li><strong>Start Time:</strong> {{ usage.start_time }}</li>
+        <li><strong>End Time:</strong> {{ usage.end_time }}</li>
+    </ul>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a href="{% url 'patron_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

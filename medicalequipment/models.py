@@ -62,7 +62,7 @@ class UsageHistory(models.Model):
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
     returned_condition = models.CharField(
-        max_length=10, choices=[('clean', 'Clean'), ('unclean', 'Unclean')], default='unclean'
+        max_length=10, choices=[('Clean', 'Clean'), ('Unclean', 'Unclean')], default='Unclean'
     )
     def __str__(self):
         return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}, condition: {self.returned_condition}"
