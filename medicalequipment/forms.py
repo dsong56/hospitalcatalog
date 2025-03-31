@@ -33,11 +33,12 @@ class LocationForm(forms.Form):
 class UsageHistoryForm(forms.ModelForm):
     class Meta:
         model = UsageHistory
-        fields = ['equipment', 'start_time', 'end_time']
+        fields = ['equipment', 'start_time', 'end_time', 'returned_condition']
         widgets = {
             'equipment': forms.Select(attrs={'class': 'form-control', 'id': 'id_equipment'}),
             'start_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_start_time', 'type': 'datetime-local'}),
             'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_end_time', 'type': 'datetime-local'}),
+            'returned_condition': forms.Select(attrs={'class': 'form-control', 'id': 'id_returned_condition'})
         }
         
 class EquipmentForm(forms.ModelForm):
