@@ -61,10 +61,13 @@ class UsageHistory(models.Model):
     equipment = models.ForeignKey(Equipment, on_delete=models.CASCADE)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
-
+    returned_condition = models.CharField(
+        max_length=10, choices=[('Clean', 'Clean'), ('Unclean', 'Unclean')], default='Unclean'
+    )
     def __str__(self):
+        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}, condition: {self.returned_condition}"
 
-        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}"
+
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)

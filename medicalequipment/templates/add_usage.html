@@ -46,6 +46,12 @@
             {{ form.end_time }}
         </div>
 
+        <!-- Returned Condition Field -->
+        <div class="mb-3">
+            <label>{{ form.returned_condition.label }}</label>
+            {{ form.returned_condition }}
+        </div>
+
         <button type="submit" class="btn btn-primary">Add Usage</button>
         <a href="{% url 'patron_dashboard' %}" class="btn btn-secondary">Cancel</a>
     </form>

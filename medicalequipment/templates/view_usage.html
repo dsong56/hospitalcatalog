@@ -8,18 +8,26 @@
             <th>Equipment</th>
             <th>Start Time</th>
             <th>End Time</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for usage in usage_history %}
         <tr>
-            <td>{{ usage.equipment.name }}</td>
+            <td>{{ usage.equipment.type.name }}</td>
             <td>{{ usage.start_time }}</td>
             <td>{{ usage.end_time }}</td>
+            <td>{{ usage.returned_condition }}</td>
+            <td>
+                <form action="{% url 'delete_usage' usage.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="3">No usage history found.</td>
+            <td colspan="4">No usage history found.</td>
         </tr>
         {% endfor %}
     </tbody>

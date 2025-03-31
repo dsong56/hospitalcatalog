@@ -10,7 +10,6 @@
     <a href="{% url 'add_usage' %}" class="btn btn-primary">Add Equipment Usage</a>
     <a href="{% url 'collection_list' %}" class="btn btn-primary">View Collections</a>
 
-
     <!-- 📋 Existing Content (if any) -->
     <div class="mt-4">
         <h3>Your Recent Equipment Usage</h3>
@@ -18,9 +17,17 @@
             <ul class="list-group">
                 {% for usage in usage_history %}
                     <li class="list-group-item">
-                        <strong>{{ usage.equipment.name }}</strong><br>
+                        <strong>{{ usage.equipment.type.name }}</strong><br>
                         Start Time: {{ usage.start_time }}<br>
-                        End Time: {{ usage.end_time }}
+                        End Time: {{ usage.end_time }}<br>
+                        Returned Condition: {{usage.returned_condition}}<br>
+
+                        {% if usage.user == request.user %}
+                            <form action="{% url 'delete_usage' usage.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>
@@ -30,7 +37,6 @@
     </div>
 
     <img src="{{ user_profile.image }}" alt="Profile Picture" width="200">
-
 
     <a href="{% url 'upload' %}" class="btn btn-primary">Upload Profile Picture</a>
 </div>

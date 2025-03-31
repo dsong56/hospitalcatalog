@@ -18,6 +18,7 @@ from django.http import JsonResponse
 from .models import Collection
 from django.views.decorators.csrf import csrf_protect
 from django.http import HttpResponseForbidden
+from django.contrib.auth.decorators import login_required
 
 
 
@@ -104,6 +105,11 @@ def add_usage(request):
             return redirect('view_usage')
     else:
         form = forms.UsageHistoryForm()
+        form.fields['equipment'].queryset = Equipment.objects.all()
+
+    # Debug: Print available equipment in the form
+    print(form.fields['equipment'].queryset)
+
     return render(request, 'add_usage.html', {'form': form})
 
 
@@ -411,3 +417,26 @@ def delete_review(request, review_id):
     equipment_id = review.equipment.id
     review.delete()
     return redirect('equipment_detail', pk=equipment_id)
+
+
+@login_required
+def delete_usage(request, usage_id):
+    usage = get_object_or_404(UsageHistory, id=usage_id)
+
+    if request.method == 'POST':
+        usage.delete()
+        return redirect('patron_dashboard')
+
+    return render(request, 'confirm_delete_usage.html', {'usage': usage})
+
+def delete_usage(request, usage_id):
+    usage = get_object_or_404(UsageHistory, id=usage_id)
+
+    if usage.user != request.user:
+        messages.error(request, "You can only delete your own usage records.")
+        return redirect('patron_dashboard')
+
+    if request.method == 'POST':
+        usage.delete()
+        messages.success(request, "Usage record deleted successfully.")
+        return redirect('patron_dashboard')
