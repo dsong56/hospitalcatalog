@@ -389,18 +389,15 @@ def equipment_detail(request, pk):
 
 @login_required
 def update_equipment_status(request, equipment_id):
-    equipment = get_object_or_404(Equipment, id=equipment_id)
+    if not request.user.groups.filter(name="Librarian").exists():
+        raise PermissionDenied()
 
-    if not request.user.groups.filter(name="Librarian").exists():  # only librarians can update status of Clean/Unclean
-        return redirect('equipment_detail', equipment_id=equipment.id)
+    equipment = get_object_or_404(Equipment, pk=equipment_id)
 
-    if request.method == "POST":
-        form = EquipmentForm(request.POST, instance=equipment)
-        if form.is_valid():
-            form.save()
-            return redirect('equipment_detail', equipment_id=equipment.id)
-    else:
-        form = EquipmentForm(instance=equipment)
+    if request.method == 'POST':
+        equipment.clean_status = 'clean_status' in request.POST
+        equipment.save()
+        return redirect('equipment_detail', pk=equipment_id)
 
     return redirect('equipment_detail', pk=equipment_id)
 
