@@ -23,8 +23,13 @@ logger = logging.getLogger(__name__)
 
 # Create your views here.
 
+def home(request):
+    return redirect('account_login')
+
 def medicalequipment(request):
-    return render(request, "medicalEquipment.html");
+    if request.user.is_authenticated:
+        return redirect('role_redirect')
+    return render(request, "medicalEquipment.html")
 
 def success(request):
     # Pass the user's username or email to the template
@@ -100,6 +105,11 @@ def add_usage(request):
             return redirect('view_usage')
     else:
         form = forms.UsageHistoryForm()
+        form.fields['equipment'].queryset = Equipment.objects.all()
+
+    # Debug: Print available equipment in the form
+    print(form.fields['equipment'].queryset)
+
     return render(request, 'add_usage.html', {'form': form})
 
 
@@ -469,3 +479,26 @@ def delete_review(request, review_id):
     equipment_id = review.equipment.id
     review.delete()
     return redirect('equipment_detail', pk=equipment_id)
+
+
+@login_required
+def delete_usage(request, usage_id):
+    usage = get_object_or_404(UsageHistory, id=usage_id)
+
+    if request.method == 'POST':
+        usage.delete()
+        return redirect('patron_dashboard')
+
+    return render(request, 'confirm_delete_usage.html', {'usage': usage})
+
+def delete_usage(request, usage_id):
+    usage = get_object_or_404(UsageHistory, id=usage_id)
+
+    if usage.user != request.user:
+        messages.error(request, "You can only delete your own usage records.")
+        return redirect('patron_dashboard')
+
+    if request.method == 'POST':
+        usage.delete()
+        messages.success(request, "Usage record deleted successfully.")
+        return redirect('patron_dashboard')
