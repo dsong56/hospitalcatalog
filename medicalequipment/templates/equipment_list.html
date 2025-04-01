@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
+
+<div class="container mt-3 mb-4">
+    <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+        ← Back to Dashboard
+    </a>
+</div>
+
 <style>
     .li-h-150 {
         height: 150px;
@@ -127,7 +134,6 @@
 <script>
     const findLoc = () => {
         const success = (position) => {
-            // Rather than sending a POST request, we redirect with new GET parameters
             console.log("redirecting...")
             const parser = new URL(window.location.href)
             if (!parser.searchParams.has("latitude") || !parser.searchParams.has("longitude")) {

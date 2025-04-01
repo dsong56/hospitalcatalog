@@ -1,58 +1,47 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Medical Equipment Catalog{% endblock %}</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <title>{% block title %}Medical Equipment{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand">Medical Equipment</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+<body style="padding-top: 70px;">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'patron_dashboard' %}">Medical Equipment</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <!-- ✅ Displaying both First Name and Username -->
-                            <span class="nav-link text-white">Welcome, {{ user.first_name|default:user.username }}!</span>
-                        </li>
 
-                        {% if user.groups.all.0.name == "Librarian" %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'librarian_dashboard' %}">Librarian Dashboard</a>
-                            </li>
-                        {% elif user.groups.all.0.name == "Patron" %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'patron_dashboard' %}">Patron Dashboard</a>
-                            </li>
-                        {% endif %}
-
+            <div class="collapse navbar-collapse" id="navbarContent">
+                {% if user.is_authenticated %}
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <!-- ✅ Fixed Logout Link -->
-                            <a class="btn btn-light" href="{% url 'account_logout' %}">Logout</a>
+                            <a class="nav-link" href="{% url 'equipment_list' %}">Search Equipment</a>
                         </li>
-                    {% else %}
                         <li class="nav-item">
-                            <a class="btn btn-primary" href="{% url 'social:begin' 'google-oauth2' %}">Login with Google</a>
+                            <a class="nav-link" href="{% url 'add_usage' %}">Add Usage</a>
                         </li>
-                    {% endif %}
-                </ul>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'collection_list' %}">Collections</a>
+                        </li>
+                    </ul>
+                    <span class="navbar-text me-3">
+                        Welcome, {{ user.first_name|default:user.username }}!
+                    </span>
+                    <a href="{% url 'account_logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn-outline-light ms-auto">Login</a>
+                {% endif %}
             </div>
         </div>
     </nav>
 
-    <div class="container mt-4">
+    <div class="container">
         {% block content %}
         {% endblock %}
     </div>
-
-    <footer class="text-center mt-5 py-3 bg-light">
-        <p>&copy; 2025 Medical Equipment Catalog. All Rights Reserved.</p>
-    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

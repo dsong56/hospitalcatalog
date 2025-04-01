@@ -4,10 +4,16 @@
 {% block title %}Add Equipment Usage{% endblock %}
 
 {% block content %}
+
+<div class="container mt-3">
+    <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+        ← Back to Dashboard
+    </a>
+</div>
+
 <div class="container mt-5">
     <h2 class="mb-4">Add Equipment Usage</h2>
 
-    <!-- Display form errors if any -->
     {% if form.errors %}
         <div class="alert alert-danger">
             <strong>There were errors in your form:</strong>
@@ -24,29 +30,24 @@
         </div>
     {% endif %}
 
-    <!-- Add Usage Form -->
     <form method="post">
         {% csrf_token %}
 
-        <!-- Equipment Field -->
         <div class="mb-3">
             <label>{{ form.equipment.label }}</label>
             {{ form.equipment }}
         </div>
 
-        <!-- Start Time Field -->
         <div class="mb-3">
             <label>{{ form.start_time.label }}</label>
             {{ form.start_time }}
         </div>
 
-        <!-- End Time Field -->
         <div class="mb-3">
             <label>{{ form.end_time.label }}</label>
             {{ form.end_time }}
         </div>
 
-        <!-- Returned Condition Field -->
         <div class="mb-3">
             <label>{{ form.returned_condition.label }}</label>
             {{ form.returned_condition }}
