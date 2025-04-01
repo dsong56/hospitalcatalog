@@ -43,11 +43,13 @@ ALLOWED_HOSTS = [
 SITE_ID = 3
 
 ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_EMAIL_VERIFICATION = 'none'
 
-# LOGIN_REDIRECT_URL = '/medicalequipment/success'
-LOGIN_REDIRECT_URL = '/role-redirect/'  # ✅ Or change to your desired landing page
+
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/role-redirect/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
-ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 ACCOUNT_SIGNUP_REDIRECT_URL = '/role-redirect/'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
@@ -69,6 +71,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
     'medicalequipment',
     'allauth',
     'allauth.account',
@@ -99,8 +102,7 @@ ROOT_URLCONF = 'medicalequipment.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        # 'DIRS': [BASE_DIR / "medicalequipment/templates"],
-        'DIRS': [BASE_DIR / "medicalequipment" / "templates"],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -170,3 +172,24 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_LOGIN_ON_GET = True
+SOCIALACCOUNT_ADAPTER = 'allauth.socialaccount.adapter.DefaultSocialAccountAdapter'
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'AUTH_PARAMS': {
+            'access_type': 'online',
+        },
+        'OAUTH_PKCE_ENABLED': True,
+        'METHOD': 'oauth2',
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'INIT_PARAMS': {
+            'prompt': 'select_account'
+        }
+    }
+}

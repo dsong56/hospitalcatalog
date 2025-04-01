@@ -28,8 +28,13 @@ logger = logging.getLogger(__name__)
 
 # Create your views here.
 
+def home(request):
+    return redirect('account_login')
+
 def medicalequipment(request):
-    return render(request, "medicalEquipment.html");
+    if request.user.is_authenticated:
+        return redirect('role_redirect')
+    return render(request, "medicalEquipment.html")
 
 def success(request):
     # Pass the user's username or email to the template
