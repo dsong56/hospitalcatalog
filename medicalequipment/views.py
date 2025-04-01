@@ -325,6 +325,11 @@ def equipment_create(request):
         if not type or not curr_location or not dropoff_location or not department:
             logger.warning("sub-model invalid")
             return redirect('equipment_create')
+        
+        # save all sub-models before checking validity of equipmentform
+        # if you don't do this, the equipment form will be invalid
+        # TODO: is there a way around this?
+        save_all([type, curr_location, dropoff_location, department])
 
         equipment_data = {
             'type': type,
@@ -336,7 +341,7 @@ def equipment_create(request):
 
         # again, if something isn't valid reset page; todo also applies here
         if not form.is_valid():
-            logger.warning("equipment form invalid")
+            logger.warning(form.errors)
             return redirect('equipment_create')
 
         # redirect if no image attached (maybe use default image instead?)
@@ -356,7 +361,6 @@ def equipment_create(request):
         equipment.image = file_url
         equipment.clean_status = request.POST.get('clean_status') == 'on'
 
-        save_all([type, curr_location, dropoff_location, department])
         equipment.save()
         return redirect('equipment_list')  # redirect to the equipment list after successful save
     return render(request, "equipment_form.html", context)
