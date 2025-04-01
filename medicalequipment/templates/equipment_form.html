@@ -1,12 +1,5 @@
 {% extends "base.html" %}
 
-{% load bootstrap5 %}
-{% bootstrap_css %}
-{% bootstrap_javascript %}
-
-{% load static %}
-
-
 <!-- <!DOCTYPE html>
 <html>
 <head>
@@ -16,6 +9,14 @@
 </head> -->
 
 {% block content %}
+<style>
+    /* Suppresses Bootstrap making the button slightly shaded when active */
+    #cleanCheck:checked + #cleanLabel {
+        color: var(--bs-btn-color);
+        background-color : var(--bs-btn-bg);
+        border-color : var(--bs-btn-border-color);
+    }
+</style>
 <body>
     <h1 class="title">{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</h1>
     <hr>
@@ -115,13 +116,13 @@
         </div>
 
         <div class="row mb-3">
-            <div class="col-2">
+            <div class="col-3">
                 <input type="checkbox" class="btn-check" id="cleanCheck" checked autocomplete="off" name="clean_status">
-                <label class="btn btn-primary w-100" for="cleanCheck" id="cleanLabel">Clean</label>
+                <label class="btn btn-success w-100" for="cleanCheck" id="cleanLabel">Equipment Clean?</label>
             </div>
-            <div class="col-2">
+            <div class="col-3">
                 <input type="checkbox" class="btn-check" id="checkedOutCheck" autocomplete="off" name="is_checked_out">
-                <label class="btn btn-primary w-100" for="checkedOutCheck" id="checkedOutLabel">Available</label>
+                <label class="btn btn-primary w-100" for="checkedOutCheck" id="checkedOutLabel">Equipment Available?</label>
             </div>
         </div>
 
@@ -357,12 +358,12 @@
         }
         const clean_check = document.getElementById('cleanCheck')
         const clean_label = document.getElementById('cleanLabel')
-        const on_clean_change = on_check_factory('Dirty', 'btn-danger', 'Clean', 'btn-success', clean_label)
+        const on_clean_change = on_check_factory('Equipment Dirty?', 'btn-danger', 'Equipment Clean?', 'btn-success', clean_label)
         clean_check.addEventListener('change', on_clean_change)
 
         const checked_out_check = document.getElementById('checkedOutCheck')
         const checked_out_label = document.getElementById('checkedOutLabel')
-        const on_checked_out_change = on_check_factory('Available', '', 'Checked Out', '', checked_out_label)
+        const on_checked_out_change = on_check_factory('Equipment Available?', '', 'Equipment Checked Out?', '', checked_out_label)
         checked_out_check.addEventListener('change', on_checked_out_change)
     </script>
 </body>

@@ -313,6 +313,7 @@ def equipment_create(request):
         # if any of the forms for the sub-models are not valid, don't submit
         # TODO: add response to users about what they did wrong with widgets?
         if not type or not curr_location or not dropoff_location or not department:
+            logger.warning("sub-model invalid")
             return redirect('equipment_create')
 
         equipment_data = {
@@ -325,15 +326,21 @@ def equipment_create(request):
 
         # again, if something isn't valid reset page; todo also applies here
         if not form.is_valid():
+            logger.warning("equipment form invalid")
             return redirect('equipment_create')
 
-        image_file = request.FILES.get("image_file")
-        if image_file: # upload image if one exists
-            filename = image_file.name
-            file_url = upload_file_to_s3(image_file, filename)
-            if not file_url:
-                messages.error(request, "Image upload failed.")
-                return redirect('equipment_create')
+        # redirect if no image attached (maybe use default image instead?)
+        image_file = request.FILES.get("image-file")
+        if not image_file:
+            logger.warning("no image")
+            return redirect('equipment_create')
+        
+        # upload image 
+        filename = image_file.name
+        file_url = upload_file_to_s3(image_file, filename)
+        if not file_url:
+            messages.error(request, "Image upload failed.")
+            return redirect('equipment_create')
 
         equipment = form.save(commit=False)
         equipment.image = file_url
@@ -406,7 +413,6 @@ def collection_list(request):
 def equipment_detail(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
     reviews = equipment.reviews.order_by('-created_at')
-
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect('account_login')  # or return 403 if you prefer
@@ -431,16 +437,25 @@ def equipment_detail(request, pk):
 def update_equipment_status(request, equipment_id):
     equipment = get_object_or_404(Equipment, id=equipment_id)
 
+    logger.warning(request.POST)
     if not request.user.groups.filter(name="Librarian").exists():  # only librarians can update status of Clean/Unclean
         return redirect('equipment_detail', equipment_id=equipment.id)
 
-    if request.method == "POST":
-        form = EquipmentForm(request.POST, instance=equipment)
-        if form.is_valid():
-            form.save()
-            return redirect('equipment_detail', equipment_id=equipment.id)
-    else:
-        form = EquipmentForm(instance=equipment)
+    # if request.method == "POST":
+    #     form = EquipmentForm(request.POST, instance=equipment)
+    #     if form.is_valid():
+    #         form.save()
+    #         return redirect('equipment_detail', equipment_id=equipment.id)
+    # else:
+    #     form = EquipmentForm(instance=equipment)
+
+    # do we need something like a form here for security or not?
+    if request.method == "POST" and request.POST['clean_status']:
+        if request.POST['clean_status'] == 'on':
+            equipment.clean_status = True
+        elif request.POST['clean_status'] == 'off':
+            equipment.clean_status = False
+        equipment.save()
 
     return redirect('equipment_detail', pk=equipment_id)
 

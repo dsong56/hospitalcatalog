@@ -5,9 +5,6 @@
     <h2>Welcome, {{ request.user.first_name }}!</h2>
     <p>You are logged in as a Librarian.</p>
 
-    <a href="{% url 'type_create' %}" class="btn btn-primary">Add New Equipment Type</a>
-    <a href="{% url 'location_create' %}" class="btn btn-primary">Add New Location</a>
-    <a href="{% url 'department_create' %}" class="btn btn-primary">Add New Department</a>
     <a href="{% url 'equipment_create' %}" class="btn btn-primary">Add New Equipment</a>
     <a href="{% url 'equipment_list' %}" class="btn btn-primary">Search Equipment</a>
 </div>

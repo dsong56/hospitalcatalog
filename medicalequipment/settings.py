@@ -75,8 +75,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     'widget_tweaks',
-    'storages',
-    'bootstrap5'
+    'storages'
 ]
 
 AUTHENTICATION_BACKENDS = (
