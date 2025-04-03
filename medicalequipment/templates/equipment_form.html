@@ -25,85 +25,164 @@
         {% csrf_token %}
 
         <!-- Equipment Type -->
+        <div class="bg-light border rounded p-2 mb-3">
+            <div class="row align-items-center my-3">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Equipment Make/Model</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-equipment" value="existing" id="use-existing-equipment-btn" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="use-existing-equipment-btn">Use Existing Make/Model</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-equipment" value="new" id="create-new-equipment-btn" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="create-new-equipment-btn">Create New Make/Model</label>
+                </div>
+            </div>
+            <div id="use-existing-equipment-container" class="collapse">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="typeInput" class="form-label">Make/Model Name</label>
+                        <select id="typeInput" class="form-select typeContainer" name="type-name">
+                            {% for type in types %}
+                                <option>
+                                    {{ type.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="create-new-equipment-container" class="collapse">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="typeInput" class="form-label">Make/Model Name</label>
+                        <input id="typeInput" class="form-control typeContainer" name="type-name">
+                    </div>
+                </div>
+        
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label for="typeDescriptionInput" class="form-label">Description of Make/Model</label>
+                        <textarea id="typeDescriptionInput" class="form-control" name="type-description"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <!-- Current Station/Location -->
+        <div class="bg-light border rounded p-2 mb-3">
+            <div class="row align-items-center my-3">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Current Station/Location</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-station" value="existing" id="use-existing-station-btn" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="use-existing-station-btn">Use Existing Location</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-station" value="new" id="create-new-station-btn" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="create-new-station-btn">Create New Location</label>
+                </div>
+            </div>
+            <div id="use-existing-station-container" class="collapse container">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="stationInput" class="form-label">Station Name</label>
+                        <select id="stationInput" class="form-select" name="station-name">
+                            {% for location in locations %}
+                                <option>
+                                    {{ location.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="create-new-station-container" class="collapse container">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="stationInput" class="form-label">Station Name</label>
+                        <input id="stationInput" class="form-control" name="station-name">
+                    </div>
+                </div>
+        
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label for="cFloorInput" class="form-label">Floor</label>
+                        <input id="cFloorInput" class="form-control" name="station-floor" type="number">
+                    </div>
+                    <div class="col-4">
+                        <label for="cLatitudeInput" class="form-label">Latitude</label>
+                        <input id="cLatitudeInput" class="form-control" name="station-latitude" type="number" step="any">
+                    </div>
+                    <div class="col-4">
+                        <label for="cLongitudeInput" class="form-label">Longitude</label>
+                        <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any">
+                    </div>
+                    <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropoff Station/Location -->
+        <div class="bg-light border rounded p-2 mb-3">
+            <div class="row align-items-center my-3">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Drop-off Station/Location</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-dropoff" value="existing" id="use-existing-dropoff-btn" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="use-existing-dropoff-btn">Use Existing Location</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-dropoff" value="new" id="create-new-dropoff-btn" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="create-new-dropoff-btn">Create New Location</label>
+                </div>
+            </div>
+            <div id="use-existing-dropoff-container" class="collapse container">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="dropoffInput" class="form-label">Station Name</label>
+                        <select id="dropoffInput" class="form-select" name="dropoff-name">
+                            {% for location in locations %}
+                                <option>
+                                    {{ location.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="create-new-dropoff-container" class="collapse container">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="dropoffInput" class="form-label">Station Name</label>
+                        <input id="dropoffInput" class="form-control" name="dropoff-name">
+                    </div>
+                </div>
+        
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label for="dFloorInput" class="form-label">Floor</label>
+                        <input id="dFloorInput" class="form-control" name="dropoff-floor" type="number">
+                    </div>
+                    <div class="col-4">
+                        <label for="dLatitudeInput" class="form-label">Latitude</label>
+                        <input id="dLatitudeInput" class="form-control" name="dropoff-latitude" type="number" step="any">
+                    </div>
+                    <div class="col-4">
+                        <label for="dLongitudeInput" class="form-label">Longitude</label>
+                        <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any">
+                    </div>
+                    <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
+                </div>
+            </div>
+        </div>
+
         <div class="row mb-3">
             <div class="col-6">
-                <label for="typeInput" class="form-label">Equipment Make/Model</label>
-                <input id="typeInput" class="form-control" list="typeOptions" name="type-name">
-                <datalist id="typeOptions">
-                    {% for type in types %}
-                        <option>
-                            {{ type.name }}
-                        </option>
-                    {% endfor %}
-                </datalist>
-            </div>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-12">
-                <label for="typeDescriptionInput" class="form-label">Description of Make/Model</label>
-                <textarea id="typeDescriptionInput" class="form-control" name="type-description"></textarea>
-            </div>
-        </div>
-
-        <!-- Current Equipment Location -->
-        <div class="row mb-3">
-            <div class="col-6">
-                <label for="stationInput" class="form-label">Current Station</label>
-                <input id="stationInput" class="form-control" list="stationOptions" name="station-name">
-                <datalist id="stationOptions">
-                    {% for location in locations %}
-                        <option>
-                            {{ location.name }}
-                        </option>
-                    {% endfor %}
-                </datalist>
-            </div>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-2">
-                <label for="cFloorInput" class="form-label">Floor</label>
-                <input id="cFloorInput" class="form-control" name="station-floor" type="number">
-            </div>
-            <div class="col-4">
-                <label for="cLatitudeInput" class="form-label">Latitude</label>
-                <input id="cLatitudeInput" class="form-control" name="station-latitude" type="number" step="any">
-            </div>
-            <div class="col-4">
-                <label for="cLongitudeInput" class="form-label">Longitude</label>
-                <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any">
-            </div>
-            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
-        </div>
-
-        <!-- Drop-off Location -->
-        <div class="row mb-3">
-            <div class="col-6">
-                <label for="dropoffInput" class="form-label">Recommended Drop-off Station</label>
-                <input id="dropoffInput" class="form-control" list="stationOptions" name="dropoff-name">
-            </div>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-2">
-                <label for="dFloorInput" class="form-label">Floor</label>
-                <input id="dFloorInput" class="form-control" name="dropoff-floor" type="number">
-            </div>
-            <div class="col-4">
-                <label for="dLatitudeInput" class="form-label">Latitude</label>
-                <input id="dLatitudeInput" class="form-control" name="dropoff-latitude" type="number" step="any">
-            </div>
-            <div class="col-4">
-                <label for="dLongitudeInput" class="form-label">Longitude</label>
-                <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any">
-            </div>
-            <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-6">
-                <label for="departmentInput" class="form-label">Department</label>
+                <label for="departmentInput" class="form-label fw-bold">Department</label>
                 <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name">
                 <datalist id="departmentOptions">
                     {% for department in departments %}
@@ -115,22 +194,35 @@
             </div>
         </div>
 
+        <!-- Equipment Status -->
         <div class="row mb-3">
-            <label class="form-label">Equipment Status</label>
-            <div class="col-3">
-                <input type="checkbox" class="btn-check" id="cleanCheck" checked autocomplete="off" name="clean_status">
-                <label class="btn btn-success w-100" for="cleanCheck" id="cleanLabel">Equipment Clean?</label>
+            <label class="form-label fw-bold">Equipment Status</label>
+            <div class="col-3 row justify-content-center align-items-center me-3">
+                <div class="col-6 pe-1">
+                    <input type="radio" class="btn-check" value="on" checked autocomplete="off" name="clean_status" id="cleanCheck">
+                    <label class="btn btn-outline-success w-100" for="cleanCheck">Clean</label>
+                </div>
+                <div class="col-6 ps-1">
+                    <input type="radio" class="btn-check" value="off" autocomplete="off" name="clean_status" id="dirtyCheck">
+                    <label class="btn btn-outline-danger w-100" for="dirtyCheck">Dirty</label>
+                </div>
             </div>
-            <div class="col-3">
-                <input type="checkbox" class="btn-check" id="checkedOutCheck" autocomplete="off" name="is_checked_out">
-                <label class="btn btn-primary w-100" for="checkedOutCheck" id="checkedOutLabel">Equipment Available?</label>
+            <div class="col-3 row justify-content-center align-items-center me-3">
+                <div class="col-6 pe-1">
+                    <input type="radio" class="btn-check" value="off" checked autocomplete="off" name="is_checked_out" id="availableCheck">
+                    <label class="btn btn-outline-primary w-100" for="availableCheck">Available</label>
+                </div>
+                <div class="col-6 ps-1">
+                    <input type="radio" class="btn-check" value="on" autocomplete="off" name="is_checked_out" id="checkedOutCheck">
+                    <label class="btn btn-outline-secondary w-100" for="checkedOutCheck">Checked Out</label>
+                </div>
             </div>
         </div>
 
         <!-- Equipment Image -->
         <div class="row mb-3">
             <div class="col-6">
-                <label for="imageInput" class="form-label">Equipment Image</label>
+                <label for="imageInput" class="form-label fw-bold">Equipment Image</label>
                 <input id="imageInput" class="form-control" type="file" name="image-file">
             </div>
         </div>
@@ -241,76 +333,34 @@
 
     <script>
         // in below, setting const type_options = {{ types_serial|safe }} also works but VSCode gives a warning
-        const type_options = JSON.parse('{{ types_serial|safe }}')
-        const location_options = JSON.parse('{{ locations_serial|safe }}')
+        // const type_options = JSON.parse('{{ types_serial|safe }}')
+        // const location_options = JSON.parse('{{ locations_serial|safe }}')
         
-        function populate_all(elements_and_fields_array, option) {
-            elements_and_fields_array.forEach((item) => {
-                [element, field] = item
-                element.setAttribute('disabled', '')
-                // if field is empty, then just disable
-                if (field) {
-                    element.value = option.fields[field]
-                }
-            })
-        }
 
-        function depopulate_all(elements_and_fields_array) {
-            elements_and_fields_array.forEach((item) => {
-                [element, field] = item
-                element.removeAttribute('disabled')
-                if (field) {
-                    element.value = ''
-                }
-            })
-        }
+        // this function is configuration by convention and makes it so that the use existing/create new buttons hide/show different options
+        function add_create_new_event_listener(subject_name) {
+            const use_existing_btn = document.getElementById('use-existing-' + subject_name + '-btn')
+            const create_new_btn = document.getElementById('create-new-' + subject_name + '-btn')
+            const use_existing_container = document.getElementById('use-existing-' + subject_name + '-container')
+            const create_new_container = document.getElementById('create-new-' + subject_name + '-container')
 
-        function on_datalist_change_factory(elements_and_fields_array, options, target_element) {
-            // returns a function that:
-            // * if an input field has a value which matches the name of some element in options, for each tuple [element, field] in elements_and_fields_array,
-            //   populate element with the value option.fields[field] and disable element for input
-            // * if no input fields match and the first element in elements_and_fields_array is disabled, reenable all elements and populate with '' 
-            return function() {
-                for (let i = 0; i < options.length; i++) {
-                    // inputted value matches ith type
-                    if (options[i].fields.name === target_element.value) {
-                        populate_all(elements_and_fields_array, options[i])
-                        return
-                    }
-                }
-                // if we change back to creating a new location, reenable everything
-                if (elements_and_fields_array[0][0].hasAttribute('disabled')) {
-                    depopulate_all(elements_and_fields_array)
+            var use_existing_collapse = new bootstrap.Collapse(use_existing_container, { toggle: true })
+            var create_new_collapse = new bootstrap.Collapse(create_new_container, { toggle: false})
+
+            function on_change(event) {
+                if (event.currentTarget.checked) {
+                    use_existing_collapse.toggle()
+                    create_new_collapse.toggle()
                 }
             }
+
+            use_existing_btn.addEventListener('change', on_change)
+            create_new_btn.addEventListener('change', on_change)
         }
 
-        const type_name_input = document.getElementById('typeInput')
-        const type_elements_fields = [[document.getElementById('typeDescriptionInput'), 'description']]
-        const on_type_change = on_datalist_change_factory(type_elements_fields, type_options, type_name_input)
-        type_name_input.addEventListener('change', on_type_change)
-
-        const station_name_input = document.getElementById('stationInput')
-        const station_elements_fields = [[document.getElementById('cFloorInput'), 'floor'],
-                                            [document.getElementById('cLatitudeInput'), 'latitude'],
-                                            [document.getElementById('cLongitudeInput'), 'longitude'], 
-                                            [document.getElementById('cCurrLocBtn'), '']]
-        const on_station_change = on_datalist_change_factory(station_elements_fields, location_options, station_name_input)
-        station_name_input.addEventListener('change', on_station_change)
-
-        const dropoff_name_input = document.getElementById('dropoffInput')
-        const dropoff_elements_fields = [[document.getElementById('dFloorInput'), 'floor'],
-                                            [document.getElementById('dLatitudeInput'), 'latitude'],
-                                            [document.getElementById('dLongitudeInput'), 'longitude'], 
-                                            [document.getElementById('dCurrLocBtn'), '']]
-        const on_dropoff_change = on_datalist_change_factory(dropoff_elements_fields, location_options, dropoff_name_input)
-        dropoff_name_input.addEventListener('change', on_dropoff_change)
-
-        window.addEventListener('load', () => {
-            on_type_change()
-            on_station_change()
-            on_dropoff_change()
-        })
+        add_create_new_event_listener('equipment')
+        add_create_new_event_listener('station')
+        add_create_new_event_listener('dropoff')
 
 
         // make use current location button set latitude and longitude
@@ -337,35 +387,6 @@
         const dropoff_btn = document.getElementById('dCurrLocBtn')
         const on_dropoff_btn_click = on_curr_loc_btn_click_factory('d')
         dropoff_btn.addEventListener('click', on_dropoff_btn_click)
-
-
-        function on_check_factory(unchecked_text, unchecked_class, checked_text, checked_class, label) {
-            return function(event) {
-                if (event.currentTarget.checked) {
-                    if (checked_class && unchecked_class) {
-                        label.classList.add(checked_class)
-                        label.classList.remove(unchecked_class)
-                    }
-                    label.textContent = checked_text
-                }
-                else {
-                    if (checked_class && unchecked_class) {
-                        label.classList.add(unchecked_class)
-                        label.classList.remove(checked_class)
-                    }
-                    label.textContent = unchecked_text
-                }
-            }
-        }
-        const clean_check = document.getElementById('cleanCheck')
-        const clean_label = document.getElementById('cleanLabel')
-        const on_clean_change = on_check_factory('Equipment Dirty?', 'btn-danger', 'Equipment Clean?', 'btn-success', clean_label)
-        clean_check.addEventListener('change', on_clean_change)
-
-        const checked_out_check = document.getElementById('checkedOutCheck')
-        const checked_out_label = document.getElementById('checkedOutLabel')
-        const on_checked_out_change = on_check_factory('Equipment Available?', '', 'Equipment Checked Out?', '', checked_out_label)
-        checked_out_check.addEventListener('change', on_checked_out_change)
     </script>
 </body>
 {% endblock content %}
