@@ -335,11 +335,11 @@ def equipment_create(request):
         return redirect('equipment_list')  # redirect to the equipment list after successful save
     
     context = {
-        'equipment_form' : EquipmentForm(),
-        'type_form' : TypeForm(),
-        'station_form' : LocationForm(),
-        'dropoff_form' : LocationForm(),
-        'department_form' : DepartmentForm(),
+        'equipment_form' : EquipmentForm(prefix='equipment'),
+        'type_form' : TypeForm(prefix='type'),
+        'station_form' : LocationForm(prefix='station'),
+        'dropoff_form' : LocationForm(prefix='dropoff'),
+        'department_form' : DepartmentForm(prefix='department'),
         'new_or_existing_type' : 'existing',
         'new_or_existing_station' : 'existing',
         'new_or_existing_dropoff' : 'existing',
