@@ -39,6 +39,7 @@ class UsageHistoryForm(forms.ModelForm):
 
         
 class EquipmentForm(forms.ModelForm):
+    file = forms.FileField()
     class Meta:
         model = Equipment
         fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out', 'clean_status']

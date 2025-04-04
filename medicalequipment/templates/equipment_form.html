@@ -23,6 +23,7 @@
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
+        {{ equipment_form.non_field_errors }}
 
         <!-- Equipment Type -->
         <div class="bg-light border rounded p-2 mb-3">
@@ -31,16 +32,16 @@
                     <label class="form-label fw-bold">Equipment Make/Model</label>
                 </div>
                 <div class="col-auto">
-                    <input type="radio" class="btn-check" name="new-or-existing-equipment" value="existing" id="use-existing-equipment-btn" autocomplete="off" checked>
-                    <label class="btn btn-outline-secondary" for="use-existing-equipment-btn">Use Existing Make/Model</label>
+                    <input type="radio" class="btn-check" name="new-or-existing-type" value="existing" id="use-existing-type-btn" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="use-existing-type-btn">Use Existing Make/Model</label>
                 </div>
                 <div class="col-auto">
-                    <input type="radio" class="btn-check" name="new-or-existing-equipment" value="new" id="create-new-equipment-btn" autocomplete="off">
-                    <label class="btn btn-outline-secondary" for="create-new-equipment-btn">Create New Make/Model</label>
+                    <input type="radio" class="btn-check" name="new-or-existing-type" value="new" id="create-new-type-btn" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="create-new-type-btn">Create New Make/Model</label>
                 </div>
             </div>
-            <div id="use-existing-equipment-container" class="collapse">
-                <div class="row mb-3">
+            <div id="use-existing-type-container" class="collapse">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="typeInput" class="form-label">Make/Model Name</label>
                         <select id="typeInput" class="form-select typeContainer" name="type-name">
@@ -51,10 +52,12 @@
                             {% endfor %}
                         </select>
                     </div>
-                </div>
+                </div> -->
+                {{ equipment_form.type.errors }}
+                {{ equipment_form.type.label_tag }} {{ equipment_form.type }}
             </div>
-            <div id="create-new-equipment-container" class="collapse">
-                <div class="row mb-3">
+            <div id="create-new-type-container" class="collapse">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="typeInput" class="form-label">Make/Model Name</label>
                         <input id="typeInput" class="form-control typeContainer" name="type-name">
@@ -66,7 +69,8 @@
                         <label for="typeDescriptionInput" class="form-label">Description of Make/Model</label>
                         <textarea id="typeDescriptionInput" class="form-control" name="type-description"></textarea>
                     </div>
-                </div>
+                </div> -->
+                {{ type_form }}
             </div>
         </div>
 
@@ -86,7 +90,7 @@
                 </div>
             </div>
             <div id="use-existing-station-container" class="collapse container">
-                <div class="row mb-3">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="stationInput" class="form-label">Station Name</label>
                         <select id="stationInput" class="form-select" name="station-name">
@@ -97,10 +101,12 @@
                             {% endfor %}
                         </select>
                     </div>
-                </div>
+                </div> -->
+                {{ equipment_form.location.errors }}
+                {{ equipment_form.location.label_tag }} {{ equipment_form.location }}
             </div>
             <div id="create-new-station-container" class="collapse container">
-                <div class="row mb-3">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="stationInput" class="form-label">Station Name</label>
                         <input id="stationInput" class="form-control" name="station-name">
@@ -121,7 +127,8 @@
                         <input id="cLongitudeInput" class="form-control" name="station-longitude" type="number" step="any">
                     </div>
                     <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
-                </div>
+                </div> -->
+                {{ station_form }}
             </div>
         </div>
 
@@ -141,7 +148,7 @@
                 </div>
             </div>
             <div id="use-existing-dropoff-container" class="collapse container">
-                <div class="row mb-3">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="dropoffInput" class="form-label">Station Name</label>
                         <select id="dropoffInput" class="form-select" name="dropoff-name">
@@ -152,10 +159,12 @@
                             {% endfor %}
                         </select>
                     </div>
-                </div>
+                </div> -->
+                {{ equipment_form.dropoff_location.errors }}
+                {{ equipment_form.dropoff_location.label_tag }} {{ equipment_form.dropoff_location }}
             </div>
             <div id="create-new-dropoff-container" class="collapse container">
-                <div class="row mb-3">
+                <!-- <div class="row mb-3">
                     <div class="col-6">
                         <label for="dropoffInput" class="form-label">Station Name</label>
                         <input id="dropoffInput" class="form-control" name="dropoff-name">
@@ -176,11 +185,13 @@
                         <input id="dLongitudeInput" class="form-control" name="dropoff-longitude" type="number" step="any">
                     </div>
                     <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
-                </div>
+                </div> -->
+
+                {{ dropoff_form }}
             </div>
         </div>
 
-        <div class="row mb-3">
+        <!-- <div class="row mb-3">
             <div class="col-6">
                 <label for="departmentInput" class="form-label fw-bold">Department</label>
                 <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name">
@@ -192,12 +203,59 @@
                     {% endfor %}
                 </datalist>
             </div>
+        </div> -->
+        <div class="bg-light border rounded p-2 mb-3">
+            <div class="row align-items-center my-3">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Department</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-department" value="existing" id="use-existing-department-btn" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="use-existing-department-btn">Use Existing Department</label>
+                </div>
+                <div class="col-auto">
+                    <input type="radio" class="btn-check" name="new-or-existing-department" value="new" id="create-new-department-btn" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="create-new-department-btn">Create New Department</label>
+                </div>
+            </div>
+            <div id="use-existing-department-container" class="collapse">
+                <!-- <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="typeInput" class="form-label">Make/Model Name</label>
+                        <select id="typeInput" class="form-select typeContainer" name="type-name">
+                            {% for type in types %}
+                                <option>
+                                    {{ type.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div> -->
+                {{ equipment_form.department.errors }}
+                {{ equipment_form.department.label_tag }} {{ equipment_form.department }}
+            </div>
+            <div id="create-new-department-container" class="collapse">
+                <!-- <div class="row mb-3">
+                    <div class="col-6">
+                        <label for="typeInput" class="form-label">Make/Model Name</label>
+                        <input id="typeInput" class="form-control typeContainer" name="type-name">
+                    </div>
+                </div>
+        
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label for="typeDescriptionInput" class="form-label">Description of Make/Model</label>
+                        <textarea id="typeDescriptionInput" class="form-control" name="type-description"></textarea>
+                    </div>
+                </div> -->
+                {{ department_form }}
+            </div>
         </div>
 
         <!-- Equipment Status -->
         <div class="row mb-3">
             <label class="form-label fw-bold">Equipment Status</label>
-            <div class="col-3 row justify-content-center align-items-center me-3">
+            <!-- <div class="col-3 row justify-content-center align-items-center me-3">
                 <div class="col-6 pe-1">
                     <input type="radio" class="btn-check" value="on" checked autocomplete="off" name="clean_status" id="cleanCheck">
                     <label class="btn btn-outline-success w-100" for="cleanCheck">Clean</label>
@@ -206,8 +264,10 @@
                     <input type="radio" class="btn-check" value="off" autocomplete="off" name="clean_status" id="dirtyCheck">
                     <label class="btn btn-outline-danger w-100" for="dirtyCheck">Dirty</label>
                 </div>
-            </div>
-            <div class="col-3 row justify-content-center align-items-center me-3">
+            </div> -->
+            {{ equipment_form.clean_status.errors }}
+            {{ equipment_form.clean_status.label_tag }} {{ equipment_form.clean_status }}
+            <!-- <div class="col-3 row justify-content-center align-items-center me-3">
                 <div class="col-6 pe-1">
                     <input type="radio" class="btn-check" value="off" checked autocomplete="off" name="is_checked_out" id="availableCheck">
                     <label class="btn btn-outline-primary w-100" for="availableCheck">Available</label>
@@ -216,14 +276,18 @@
                     <input type="radio" class="btn-check" value="on" autocomplete="off" name="is_checked_out" id="checkedOutCheck">
                     <label class="btn btn-outline-secondary w-100" for="checkedOutCheck">Checked Out</label>
                 </div>
-            </div>
+            </div> -->
+            {{ equipment_form.is_checked_out.errors }}
+            {{ equipment_form.is_checked_out.label_tag }} {{ equipment_form.is_checked_out }}
         </div>
 
         <!-- Equipment Image -->
         <div class="row mb-3">
             <div class="col-6">
-                <label for="imageInput" class="form-label fw-bold">Equipment Image</label>
-                <input id="imageInput" class="form-control" type="file" name="image-file">
+                <!-- <label for="imageInput" class="form-label fw-bold">Equipment Image</label>
+                <input id="imageInput" class="form-control" type="file" name="image-file"> -->
+                {{ equipment_form.file.errors }}
+                {{ equipment_form.file.label_tag }} {{ equipment_form.file }}
             </div>
         </div>
 
@@ -349,6 +413,7 @@
 
             function on_change(event) {
                 if (event.currentTarget.checked) {
+                    console.log(use_existing_container)
                     use_existing_collapse.toggle()
                     create_new_collapse.toggle()
                 }
@@ -358,9 +423,10 @@
             create_new_btn.addEventListener('change', on_change)
         }
 
-        add_create_new_event_listener('equipment')
+        add_create_new_event_listener('type')
         add_create_new_event_listener('station')
         add_create_new_event_listener('dropoff')
+        add_create_new_event_listener('department')
 
 
         // make use current location button set latitude and longitude
@@ -380,13 +446,13 @@
                 navigator.geolocation.getCurrentPosition(success, error, {enableHighAccuracy: true})
             }
         } 
-        const station_btn = document.getElementById('cCurrLocBtn')
-        const on_station_btn_click = on_curr_loc_btn_click_factory('c')
-        station_btn.addEventListener('click', on_station_btn_click)
+        // const station_btn = document.getElementById('cCurrLocBtn')
+        // const on_station_btn_click = on_curr_loc_btn_click_factory('c')
+        // station_btn.addEventListener('click', on_station_btn_click)
 
-        const dropoff_btn = document.getElementById('dCurrLocBtn')
-        const on_dropoff_btn_click = on_curr_loc_btn_click_factory('d')
-        dropoff_btn.addEventListener('click', on_dropoff_btn_click)
+        // const dropoff_btn = document.getElementById('dCurrLocBtn')
+        // const on_dropoff_btn_click = on_curr_loc_btn_click_factory('d')
+        // dropoff_btn.addEventListener('click', on_dropoff_btn_click)
     </script>
 </body>
 {% endblock content %}

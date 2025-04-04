@@ -268,102 +268,84 @@ class EquipmentListView(generic.ListView):
         context['error_message'] = self.error_message
         return context
 
-def lookup_type_or_create(prefix, post_data, model, model_form):
-    # if name corresponds to an equipment type which already exists, return that type
-    # otherwise, create a new equipment type, with checking
-    # returns none if the form is not valid
-    query = model.objects.filter(name__exact=post_data[f'{prefix}-name'])
-    if not query:
-        form = model_form(post_data, prefix=prefix)
-        if not form.is_valid():
-            return None
-        return form.save(commit=False)
-    else:
-        return query.first()
-
-def save_all(list):
-    for item in list:
-        item.save()
+def save_and_add_form_to_post_if_new(new_or_existing, form, post_data, post_name):
+    if new_or_existing == 'new':
+        instance = form.save()
+        post_data[post_name] = instance
 
 def equipment_create(request):
-    types = Type.objects.all()  # Get all available equipment types
-    departments = Department.objects.all()  # Get all available departments
-    locations = Location.objects.all()  # Get all available locations
-    dropoff_locations = Location.objects.all()
-
-    # context = {
-    #     "form": form,
-    #     "types": types,
-    #     "departments": departments,
-    #     "locations": locations,
-    #     "dropoff_locations": dropoff_locations,
-    #     "types_serial": serializers.serialize("json", types),
-    #     "locations_serial": serializers.serialize("json", locations),
-    # }
-
-    context = {
-        "types": types,
-        "departments": departments,
-        "locations": locations,
-        "dropoff_locations": dropoff_locations,
-        "types_serial": serializers.serialize("json", types),
-        "locations_serial": serializers.serialize("json", locations),
-    }
-
-    if request.method == "POST":
-        type = lookup_type_or_create('type', request.POST, Type, TypeForm)
-        curr_location = lookup_type_or_create('station', request.POST, Location, LocationForm)
-        # this is to ensure uniqueness of name for location, if we ever want that
-        if request.POST['station-name'] == request.POST['dropoff-name']:
-            dropoff_location = curr_location
-        else:
-            dropoff_location = lookup_type_or_create('dropoff', request.POST, Location, LocationForm)
-        department = lookup_type_or_create('department', request.POST, Department, DepartmentForm)
-
-        # if any of the forms for the sub-models are not valid, don't submit
-        # TODO: add response to users about what they did wrong with widgets?
-        if not type or not curr_location or not dropoff_location or not department:
-            logger.warning("sub-model invalid")
-            return redirect('equipment_create')
-        
-        # save all sub-models before checking validity of equipmentform
-        # if you don't do this, the equipment form will be invalid
-        # TODO: is there a way around this?
-        save_all([type, curr_location, dropoff_location, department])
-
-        equipment_data = {
-            'type': type,
-            'department': department,
-            'location': curr_location,
-            'dropoff_location': dropoff_location,
+    if request.method == 'POST':
+        # set up forms
+        equipment_form = EquipmentForm(request.POST, request.FILES, prefix='equipment')
+        type_form = TypeForm(request.POST, prefix='type')
+        station_form = LocationForm(request.POST, prefix='station') # bit of a misnomer, station=curr_location
+        dropoff_form = LocationForm(request.POST, prefix=('dropoff'))
+        department_form = DepartmentForm(request.POST, prefix='department')
+        # get whether user wants a new or existing model
+        new_or_existing_type = request.POST['new-or-existing-type']
+        new_or_existing_station = request.POST['new-or-existing-station']
+        new_or_existing_dropoff = request.POST['new-or-existing-dropoff']
+        new_or_existing_department = request.POST['new-or-existing-department']
+        context = {
+            'equipment_form' : equipment_form,
+            'type_form' : type_form,
+            'station_form' : station_form,
+            'dropoff_form' : dropoff_form,
+            'department_form' : department_form,
+            'new_or_existing_type' : new_or_existing_type,
+            'new_or_existing_station' : new_or_existing_station,
+            'new_or_existing_dropoff' : new_or_existing_dropoff,
+            'new_or_existing_department' : new_or_existing_department,
         }
-        form = EquipmentForm(equipment_data)
 
-        # again, if something isn't valid reset page; todo also applies here
-        if not form.is_valid():
-            logger.warning(form.errors)
-            return redirect('equipment_create')
+        # check if any new models are invalid
+        if ((new_or_existing_type == 'new' and not type_form.is_valid()) or
+            (new_or_existing_station == 'new' and not station_form.is_valid()) or
+            (new_or_existing_dropoff == 'new' and not dropoff_form.is_valid()) or
+            (new_or_existing_department == 'new' and not department_form.is_valid())):
+            return render(request, 'equipment_form.html', context)
+        # for every model, if it is new, save it and add it to the post_data (which will be passed into a new equipment_form)
+        post_data = request.POST.copy()
+        save_and_add_form_to_post_if_new(new_or_existing_type, type_form, post_data, 'equipment-type')
+        save_and_add_form_to_post_if_new(new_or_existing_station, station_form, post_data, 'equipment-location')
+        save_and_add_form_to_post_if_new(new_or_existing_dropoff, dropoff_form, post_data, 'equipment-dropoff_location')
+        save_and_add_form_to_post_if_new(new_or_existing_department, department_form, post_data, 'equipment-department')
 
-        # redirect if no image attached (maybe use default image instead?)
-        image_file = request.FILES.get("image-file")
-        if not image_file:
-            logger.warning("no image")
-            return redirect('equipment_create')
-        
+        # recreate equipment form with new data. the original equipment_form is still created, since having that saves user progress
+        equipment_form = EquipmentForm(post_data, request.FILES, prefix='equipment')
+        context['equipment_form'] = equipment_form
+        context['new_or_existing_type'] = 'existing'
+        context['new_or_existing_station'] = 'existing'
+        context['new_or_existing_dropoff'] = 'existing'
+        context['new_or_existing_department'] = 'existing'
+        if not equipment_form.is_valid():
+            return render(request, 'equipment_form.html', context)
+
         # upload image 
+        image_file = equipment_form.cleaned_data['file']
         filename = image_file.name
         file_url = upload_file_to_s3(image_file, filename)
         if not file_url:
-            messages.error(request, "Image upload failed.")
-            return redirect('equipment_create')
+            equipment_form.add_error('file', 'Was not able to upload file')
+            return render(request, 'equipment_form.html', context)
 
-        equipment = form.save(commit=False)
+        equipment = equipment_form.save(commit=False)
         equipment.image = file_url
-        equipment.clean_status = request.POST.get('clean_status') == 'on'
-
         equipment.save()
         return redirect('equipment_list')  # redirect to the equipment list after successful save
-    return render(request, "equipment_form.html", context)
+    
+    context = {
+        'equipment_form' : EquipmentForm(),
+        'type_form' : TypeForm(),
+        'station_form' : LocationForm(),
+        'dropoff_form' : LocationForm(),
+        'department_form' : DepartmentForm(),
+        'new_or_existing_type' : 'existing',
+        'new_or_existing_station' : 'existing',
+        'new_or_existing_dropoff' : 'existing',
+        'new_or_existing_department' : 'existing',
+    }
+    return render(request, 'equipment_form.html', context)
 
 class DepartmentCreateView(generic.CreateView):
     model = Department
