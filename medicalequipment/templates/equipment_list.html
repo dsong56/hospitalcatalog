@@ -2,12 +2,25 @@
 
 {% block content %}
 <style>
-    .li-h-150 {
+    .div-h-150 {
         height: 150px;
     }
     .im-h-150 {
         width: 150px; 
         max-height: 150px;
+    }
+    .hover-border:hover {
+        border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+        box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    }
+    .div-link {
+        position:absolute; 
+        width:100%;
+        height:100%;
+        top:0;
+        left: 0;
+
+        z-index: 1;
     }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
@@ -82,8 +95,9 @@
 
 <ul class="p-0 my-3 list-unstyled">
     {% for equipment in equipments %}
-        <li class="d-flex my-3 li-h-150">
-            <div class="col-auto me-3">
+        <li class="d-flex my-2 p-2 rounded hover-border position-relative">
+            <a class="div-link" href="{% url 'equipment_detail' equipment.pk %}"></a>
+            <div class="col-auto me-3 div-h-150">
                 <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
             </div>
             <div class="col-8 text-truncate">
