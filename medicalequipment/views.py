@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, AddUserToCollectionForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
@@ -409,24 +409,33 @@ def collection_list(request):
 def equipment_detail(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
     reviews = equipment.reviews.order_by('-created_at')
+    collections = equipment.collection_set.all()
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect('account_login')  # or return 403 if you prefer
 
-        form = ItemReviewForm(request.POST)
+        form = ItemReviewForm(request.POST, prefix='review')
         if form.is_valid():
             review = form.save(commit=False)
             review.equipment = equipment
             review.user = request.user
             review.save()
             return redirect('equipment_detail', pk=equipment.pk)
+        
+        collections_form = AddUserToCollectionForm(request.POST, equipment=equipment)
+        if collections_form.is_valid():
+            collections_form.save()
+            return redirect('equipment_detail', pk=equipment.pk)
     else:
-        form = ItemReviewForm()
+        form = ItemReviewForm(prefix='review')
+        collections_form = AddUserToCollectionForm(equipment=equipment)
 
     return render(request, 'equipment_detail.html', {
         'equipment': equipment,
         'reviews': reviews,
-        'form': form
+        'form': form,
+        'collections_form': collections_form,
+        'collections': collections,
     })
 
 @login_required

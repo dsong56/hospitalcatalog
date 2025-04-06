@@ -70,6 +70,21 @@ class CollectionForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+    
+class AddUserToCollectionForm(forms.Form):
+    collection = forms.ModelChoiceField(queryset=Collection.objects.all())
+
+    def __init__(self, *args, **kwargs):
+        self.equipment = kwargs.pop('equipment', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):
+        instance = self.cleaned_data['collection']
+        if self.equipment:
+            instance.items.add(self.equipment)
+        if commit:
+            instance.save()
+        return instance
 
 class ItemReviewForm(forms.ModelForm):
     class Meta:

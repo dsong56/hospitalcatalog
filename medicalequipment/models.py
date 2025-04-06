@@ -98,6 +98,8 @@ class Collection(models.Model):
     description = models.TextField(blank=True)
     is_public = models.BooleanField(default=True)
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
+    viewable_users = models.ManyToManyField(User)
+    items = models.ManyToManyField(Equipment)
 
     def save(self, *args, **kwargs):
         if hasattr(self.creator, 'userprofile') and self.creator.userprofile.role == 'patron':

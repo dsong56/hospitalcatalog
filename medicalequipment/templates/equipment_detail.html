@@ -66,6 +66,19 @@
             {% endfor %}
             {% endif %}
         </div>
+        <div class="mt-3 position-relative">
+            <button id="add-to-collection-btn" class="btn btn-primary d-flex align-items-center justify-content-center">
+                Add to Collection
+            </button>
+            <div id="collection-container" style="visibility:hidden; z-index:1;" class="bg-light border border-secondary rounded shadow p-3">
+                <!-- TODO: style more here later (with widget tweaks) -->
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ collections_form.as_p }}
+                    <button class="btn btn-success" type="submit">Submit</button> 
+                </form>
+            </div>
+        </div>
     </div>
     <div class="col-7 ms-4">
         <h1>{{ equipment.type.name }}</h1>
@@ -93,6 +106,14 @@
         </div>
     </div>
 </div> 
+
+<ul>
+    {% for collection in collections %}
+        <li>
+            {{ collection.name }}
+        </li>
+    {% endfor %}
+</ul>
 
 <hr class="mt-5">
 <h3 class="my-4">Ratings & Comments</h3>
@@ -178,9 +199,13 @@
         }
     }
 
+    const qrcontainer = document.getElementById("qrcontainer")
     function close_qr() {
-        const qrcontainer = document.getElementById("qrcontainer")
-        qrcontainer.style.visibility = "hidden"
+        if (qrcontainer.style.visibility == "hidden") {
+            qrcontainer.style.visibility = "visible"
+        } else {
+            qrcontainer.style.visibility = "hidden"
+        }
     }
 
     let text = "{{ object.pk }}"
@@ -191,7 +216,15 @@
     closeButton.addEventListener("click", close_qr)
 
     
-    
+    const collectionsButton = document.getElementById("add-to-collection-btn")
+    const collectionsContainer = document.getElementById("collection-container")
+    collectionsButton.addEventListener("click", () => {
+        if (collectionsContainer.style.visibility == "hidden") {
+            collectionsContainer.style.visibility = "visible"
+        } else {
+            collectionsContainer.style.visibility = "hidden"
+        }
+    })
 </script>
 
 
