@@ -2,7 +2,7 @@ from django import forms
 # from gunicorn.config import User
 
 from . import models
-from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview
+from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, User
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -57,7 +57,7 @@ class TypeForm(forms.ModelForm):
 class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
-        fields = ['name', 'description']
+        fields = ['name', 'description', 'is_public']
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
@@ -71,7 +71,7 @@ class CollectionForm(forms.ModelForm):
             instance.save()
         return instance
     
-class AddUserToCollectionForm(forms.Form):
+class AddCollectionToEquipmentForm(forms.Form):
     collection = forms.ModelChoiceField(queryset=Collection.objects.all())
 
     def __init__(self, *args, **kwargs):
@@ -85,6 +85,53 @@ class AddUserToCollectionForm(forms.Form):
         if commit:
             instance.save()
         return instance
+
+class RemoveCollectionFromEquipmentForm(forms.Form):
+    collection = forms.ModelChoiceField(queryset=Collection.objects.none())
+
+    def __init__(self, *args, **kwargs):
+        self.equipment = kwargs.pop('equipment', None)
+        super().__init__(*args, **kwargs)
+        if self.equipment:
+            self.fields['collection'].queryset = self.equipment.collection_set.all()
+
+    def save(self, commit=True):
+        instance = self.cleaned_data['collection']
+        if self.equipment:
+            instance.items.remove(self.equipment)
+        if commit:
+            instance.save()
+        return instance
+    
+class AddEquipmentToCollectionForm(forms.Form):
+    equipment = forms.ModelChoiceField(queryset=Equipment.objects.all())
+
+    def __init__(self, *args, **kwargs):
+        self.collection = kwargs.pop('collection', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):
+        equipment = self.cleaned_data['equipment']
+        if self.collection:
+            self.collection.items.add(equipment)
+        if commit:
+            self.collection.save()
+        return self.collection
+    
+class AddUserToCollectionForm(forms.Form):
+    user = forms.ModelChoiceField(queryset=User.objects.all())
+
+    def __init__(self, *args, **kwargs):
+        self.collection = kwargs.pop('collection', None)
+        super().__init__(*args, **kwargs)
+
+    def save(self, commit=True):
+        user = self.cleaned_data['user']
+        if self.collection:
+            self.collection.shared_users.add(user)
+        if commit:
+            self.collection.save()
+        return self.collection
 
 class ItemReviewForm(forms.ModelForm):
     class Meta:

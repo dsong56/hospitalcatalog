@@ -16,6 +16,10 @@
             <div>
               <a href="{% url 'edit_collection' collection.pk %}" class="btn btn-sm btn-primary">Edit</a>
               <a href="{% url 'delete_collection' collection.pk %}" class="btn btn-sm btn-danger">Delete</a>
+              <a href="{% url 'items_collection' collection.pk %}" class="btn btn-sm btn-primary">Items</a>
+              {% if not collection.is_public %}
+                <a href="{% url 'users_collection' collection.pk %}" class="btn btn-sm btn-primary">Users</a>
+              {% endif %}
             </div>
           {% endif %}
         </li>

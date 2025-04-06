@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .div-h-150 {
+        height: 150px;
+    }
+    .im-h-150 {
+        width: 150px; 
+        max-height: 150px;
+    }
+    .hover-border:hover {
+        border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+        box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    }
+    .div-link {
+        position:absolute; 
+        width:100%;
+        height:100%;
+        top:0;
+        left: 0;
+
+        z-index: 1;
+    }
+</style>
+<form method="POST">
+    {% csrf_token %}
+    {{ add_item_form.as_p }}
+    <button class="btn btn-success" type="submit" name="add_item_form">Add Item</button> 
+</form>
+<ul class="p-0 my-3 list-unstyled">
+    {% for equipment in collection.items.all %}
+        <li class="row my-2 p-2 rounded position-relative">
+            <div class="col-auto me-3 div-h-150">
+                <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
+            </div>
+            <div class="col-auto me-auto text-truncate">
+                <h6 class="mb-1">{{ equipment.type.name }}</h6>
+                <div class="row mt-1 mb-2">
+                    <div class="col-auto text-truncate">
+                        {% if equipment.clean_status %}
+                            Clean and Ready
+                        {% else %}
+                            Dirty 
+                        {% endif %}
+                    </div>
+                    &bull;
+                    <div class="col-auto text-truncate">
+                        At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
+                    </div>
+                    &bull;
+                    <div class="col-auto text-truncate">
+                        Owned by {{ equipment.department.name }}
+                    </div>
+                </div>
+                <div class="text-muted text-wrap mt-2 h-100">
+                    Description of make/model: {{ equipment.type.description }}
+                </div>
+            </div>
+            {% if collection.creator == user %}
+                <div class="col-auto me-1 d-flex flex-column align-items-center justify-content-end">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <button class="btn btn-primary" name="delete_item" value="{{ equipment.pk }}">Delete</button>
+                    </form>
+                </div>
+            {% endif %}
+        </li>
+        <br>
+    {% empty %}
+        {% if error_message %}
+            <li class="d-flex justify-content-center my-4 text-muted">
+                {{ error_message }}
+            </li>
+        {% else %}
+            <li class="d-flex justify-content-center my-4 text-muted">
+                No equipment added to collection
+            </li>
+        {% endif %}
+    {% endfor %}
+</ul>
+{% endblock %}

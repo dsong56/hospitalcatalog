@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, AddUserToCollectionForm
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, AddCollectionToEquipmentForm, RemoveCollectionFromEquipmentForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
@@ -405,6 +405,53 @@ def collection_list(request):
     collections = Collection.objects.all()
     return render(request, 'collection_list.html', {'collections': collections})
 
+@login_required
+def collection_items(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if request.method == 'POST' and 'delete_item' in request.POST:
+        item_pk = request.POST['delete_item']
+        item = collection.items.get(id=item_pk)
+        collection.items.remove(item)
+        # this causes some problems with the back button; possibly use HttpResponseRedirect instead 
+        return redirect('items_collection', pk=pk)
+        
+    if request.method == 'POST' and 'add_item_form' in request.POST:
+        add_item_form = AddEquipmentToCollectionForm(request.POST, collection=collection, prefix='add')
+        if add_item_form.is_valid():
+            add_item_form.save()
+            return redirect('items_collection', pk=pk)
+    else:
+        add_item_form = AddEquipmentToCollectionForm(collection=collection, prefix='add')
+
+    return render(request, 'collections_items.html', {
+        'add_item_form': add_item_form,
+        'collection': collection
+    })
+
+@login_required
+def collection_users(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if request.method == 'POST' and 'delete_user' in request.POST:
+        user_pk = request.POST['delete_user']
+        logger.warning(collection.shared_users.all())
+        user = collection.shared_users.get(id=user_pk)
+        collection.shared_users.remove(user)
+        # this causes some problems with the back button; possibly use HttpResponseRedirect instead 
+        return redirect('users_collection', pk=pk)
+        
+    if request.method == 'POST' and 'add_user_form' in request.POST:
+        add_user_form = AddUserToCollectionForm(request.POST, collection=collection, prefix='add')
+        if add_user_form.is_valid():
+            add_user_form.save()
+            return redirect('users_collection', pk=pk)
+    else:
+        add_user_form = AddUserToCollectionForm(collection=collection, prefix='add')
+
+    return render(request, 'collections_users.html', {
+        'add_user_form': add_user_form,
+        'collection': collection
+    })
+
 @csrf_protect
 def equipment_detail(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
@@ -422,19 +469,26 @@ def equipment_detail(request, pk):
             review.save()
             return redirect('equipment_detail', pk=equipment.pk)
         
-        collections_form = AddUserToCollectionForm(request.POST, equipment=equipment)
-        if collections_form.is_valid():
-            collections_form.save()
+        add_collections_form = AddCollectionToEquipmentForm(request.POST, equipment=equipment, prefix='add')
+        if add_collections_form.is_valid():
+            add_collections_form.save()
+            return redirect('equipment_detail', pk=equipment.pk)
+        
+        remove_collections_form = RemoveCollectionFromEquipmentForm(request.POST, equipment=equipment, prefix='remove')
+        if remove_collections_form.is_valid():
+            remove_collections_form.save()
             return redirect('equipment_detail', pk=equipment.pk)
     else:
         form = ItemReviewForm(prefix='review')
-        collections_form = AddUserToCollectionForm(equipment=equipment)
+        add_collections_form = AddCollectionToEquipmentForm(equipment=equipment, prefix='add')
+        remove_collections_form = RemoveCollectionFromEquipmentForm(equipment=equipment, prefix='remove')
 
     return render(request, 'equipment_detail.html', {
         'equipment': equipment,
         'reviews': reviews,
         'form': form,
-        'collections_form': collections_form,
+        'add_collections_form': add_collections_form,
+        'remove_collections_form': remove_collections_form,
         'collections': collections,
     })
 

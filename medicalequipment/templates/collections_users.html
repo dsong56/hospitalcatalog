@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not collection.is_public and collection.creator == user %}
+    <form method="POST">
+        {% csrf_token %}
+        {{ add_user_form.as_p }}
+        <button class="btn btn-success" type="submit" name="add_user_form">Add User</button> 
+    </form>
+{% endif %}
+<div class="container mt-4">
+    <ul class="list-group">
+      {% for added_user in collection.shared_users.all %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ added_user.username }}</strong>
+          </div>
+          {% if collection.creator == user %}
+            <form method="POST">
+              {% csrf_token %}
+              <button class="btn btn-primary" name="delete_user" value="{{ added_user.pk }}">Delete</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">No users added.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}
