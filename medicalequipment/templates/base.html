@@ -4,41 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Medical Equipment{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body style="padding-top: 70px;">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{% url 'patron_dashboard' %}">Medical Equipment</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+<body>
 
-            <div class="collapse navbar-collapse" id="navbarContent">
-                {% if user.is_authenticated %}
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'equipment_list' %}">Search Equipment</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'add_usage' %}">Add Usage</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'collection_list' %}">Collections</a>
-                        </li>
-                    </ul>
-                    <span class="navbar-text me-3">
-                        Welcome, {{ user.first_name|default:user.username }}!
-                    </span>
-                    <a href="{% url 'account_logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
-                {% else %}
-                    <a href="{% url 'account_login' %}" class="btn btn-outline-light ms-auto">Login</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
+    {% if is_librarian %}
+        {% include 'medicalequipment/navbar_librarian.html' %}
+    {% else %}
+        {% include 'medicalequipment/navbar_patron.html' %}
+    {% endif %}
 
-    <div class="container">
+
+    <div class="container mt-4">
         {% block content %}
         {% endblock %}
     </div>

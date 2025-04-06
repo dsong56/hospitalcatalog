@@ -59,9 +59,11 @@ def is_librarian(user):
 @user_passes_test(is_librarian, login_url='/role-redirect/')
 def librarian_dashboard(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    request.user.is_librarian = True
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile' : user_profile,
     })
+
 
 
 def is_patron(user):
@@ -285,6 +287,8 @@ def save_all(list):
     for item in list:
         item.save()
 
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
 def equipment_create(request):
     types = Type.objects.all()  # Get all available equipment types
     departments = Department.objects.all()  # Get all available departments
@@ -308,6 +312,7 @@ def equipment_create(request):
         "dropoff_locations": dropoff_locations,
         "types_serial": serializers.serialize("json", types),
         "locations_serial": serializers.serialize("json", locations),
+        "is_librarian": True
     }
 
     if request.method == "POST":
@@ -506,3 +511,11 @@ def delete_usage(request, usage_id):
         usage.delete()
         messages.success(request, "Usage record deleted successfully.")
         return redirect('patron_dashboard')
+    
+# provide user role context
+def is_librarian(request):
+    user = request.user
+    is_librarian = False
+    if user.is_authenticated and user.groups.filter(name="Librarian").exists():
+        is_librarian = True
+    return {'is_librarian': is_librarian}
