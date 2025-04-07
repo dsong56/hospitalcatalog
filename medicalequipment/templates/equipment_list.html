@@ -89,35 +89,35 @@
 
 <ul class="p-0 my-3 list-unstyled">
     {% for equipment in equipments %}
-        <li class="d-flex my-3 li-h-150">
+        <li class="d-flex my-3 li-h-150 equipment-card">
             <div class="col-auto me-3">
-                <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
+                <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150 rounded">
             </div>
             <div class="col-8 text-truncate">
                 <h6 class="mb-1">{{ equipment.type.name }}</h6>
                 <div class="row mt-1 mb-2">
                     <div class="col-auto text-truncate">
                         {% if equipment.clean_status %}
-                            Clean and Ready
+                            <span class="badge bg-success">Clean and Ready</span>
                         {% else %}
-                            Dirty 
+                            <span class="badge bg-danger">Dirty</span>
                         {% endif %}
                     </div>
                     &bull;
                     <div class="col-auto text-truncate">
-                        At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
+                        <i class="material-icons">location_on</i> At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
                     </div>
                     &bull;
                     <div class="col-auto text-truncate">
-                        Owned by {{ equipment.department.name }}
+                        <i class="material-icons">business</i> Owned by {{ equipment.department.name }}
                     </div>
                 </div>
                 <div class="text-muted text-wrap mt-2 h-100">
-                    Description of make/model: {{ equipment.type.description }}
+                    <strong>Description:</strong> {{ equipment.type.description }}
                 </div>
             </div>
         </li>
-        <br>
+        <hr class="equipment-separator">
     {% empty %}
         {% if error_message %}
             <li class="d-flex justify-content-center my-4 text-muted">
