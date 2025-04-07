@@ -10,8 +10,12 @@
         max-height: 150px;
     }
     .hover-border:hover {
-        border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+        border: var(--bs-border-width) var(--bs-border-style) rgba(var(--bs-light-rgb), 1);
         box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+        transition: all 0.1s ease;
+    }
+    .hover-border {
+        border-color: rgba(255, 255, 255, 1);
     }
     .div-link {
         position:absolute; 
@@ -95,7 +99,7 @@
 
 <ul class="p-0 my-3 list-unstyled">
     {% for equipment in equipments %}
-        <li class="d-flex my-2 p-2 rounded hover-border position-relative">
+        <li class="d-flex my-2 p-2 rounded position-relative hover-border">
             <a class="div-link" href="{% url 'equipment_detail' equipment.pk %}"></a>
             <div class="col-auto me-3 div-h-150">
                 <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
