@@ -56,6 +56,6 @@ urlpatterns = [
     path('equipment/<int:equipment_id>/update_status/', views.update_equipment_status, name='update_equipment_status'),
     path('usage/delete/<int:usage_id>/', views.delete_usage, name='delete_usage'),
     path('delete-usage/<int:usage_id>/', views.delete_usage, name='delete_usage'),
-
+    path('profile/', views.profile_page, name='profile_page'),
+    path('update-profile/', views.update_profile, name='update_profile'),
 ]
-

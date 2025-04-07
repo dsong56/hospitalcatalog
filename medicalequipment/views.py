@@ -6,8 +6,8 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm
-from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm
+from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
 from django.http import HttpResponseBadRequest
@@ -17,6 +17,8 @@ from django.core.files.storage import default_storage
 from django.http import JsonResponse, HttpResponseForbidden
 from django.core import serializers
 from django.views.decorators.csrf import csrf_protect
+from .forms import ProfileUpdateForm
+
 
 import logging
 logger = logging.getLogger(__name__)
@@ -197,6 +199,41 @@ def UploadPfp(request):
 
     return render(request, "upload_profile_picture.html")
 
+@login_required
+# def update_profile(request):
+#     user = request.user
+#     if request.method == 'POST':
+#         # Handling the form submission
+#         form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
+        
+#         if form.is_valid():
+#             # if profile picture is updated, save it
+#             form.save()
+
+#             # if there is a UserProfile model to save other profile details like image
+#             profile = UserProfile.objects.get(user=user)
+#             if 'profile_picture' in request.FILES:
+#                 profile.image = request.FILES['profile_picture']
+#                 profile.save()
+
+#             messages.success(request, 'Your profile has been updated!')
+#             return redirect('profile_page')  # redirect to profile page after successful update
+#     else:
+#         form = ProfileUpdateForm(instance=user)
+
+#     return render(request, 'update_profile.html', {'form': form})
+def update_profile(request):
+    user_profile = UserProfile.objects.get(user=request.user)
+    
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=user_profile)
+        if form.is_valid():
+            form.save()
+            return render(request, 'profile_page.html', {'user_profile': user_profile})
+    else:
+        form = ProfileUpdateForm(instance=user_profile)
+
+    return render(request, 'update_profile.html', {'form': form, 'user_profile': user_profile})
 
 @login_required
 def image_upload(request):
@@ -499,6 +536,11 @@ def delete_usage(request, usage_id):
         return redirect('patron_dashboard')
 
     return render(request, 'confirm_delete_usage.html', {'usage': usage})
+
+@login_required
+def profile_page(request):
+    user_profile = UserProfile.objects.get(user=request.user)
+    return render(request, 'profile_page.html', {'user_profile': user_profile})
 
 def delete_usage(request, usage_id):
     usage = get_object_or_404(UsageHistory, id=usage_id)

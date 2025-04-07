@@ -8,11 +8,10 @@
     <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
     <title>Upload Profile Picture</title>
 
-    <!-- Bulma and custom styles -->
     <link rel="stylesheet" href="{% static 'bulma.min.css' %}">
     <style>
         body {
-            background-color: #f7f7f7; /* Soft background color */
+            background-color: #f7f7f7;
             font-family: 'Arial', sans-serif;
             padding: 20px;
         }
@@ -89,6 +88,13 @@
         }
     </style>
 </head>
+
+<div class="container mt-3">    
+    <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+        ← Back to Dashboard
+    </a>
+</div>
+
 <body>
     <div class="container">
         <div class="section">
