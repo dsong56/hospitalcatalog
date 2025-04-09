@@ -112,9 +112,9 @@
                 <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
             </div>
             <div class="col-8 text-truncate">
-                <h6 class="mb-1">{{ equipment.type.name }}</h6>
+                <h5 class="mb-1">{{ equipment.type.name }}</h5>
                 <div class="row mt-1 mb-2">
-                    <div class="col-auto text-truncate">
+                    <div class="col-auto">
                         {% if equipment.clean_status %}
                             <span class="badge bg-success">Clean and Ready</span>
                         {% else %}
@@ -122,11 +122,11 @@
                         {% endif %}
                     </div>
                     &bull;
-                    <div class="col-auto text-truncate">
+                    <div class="col-auto d-flex justify-content-center align-items-center">
                         <i class="material-icons">location_on</i> At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
                     </div>
                     &bull;
-                    <div class="col-auto text-truncate">
+                    <div class="col-auto d-flex justify-content-center align-items-center">
                         <i class="material-icons">business</i> Owned by {{ equipment.department.name }}
                     </div>
                 </div>
