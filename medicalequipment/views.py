@@ -6,8 +6,8 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, AddCollectionToEquipmentForm, RemoveCollectionFromEquipmentForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
-from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddCollectionToEquipmentForm, RemoveCollectionFromEquipmentForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
+from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
 from django.http import HttpResponseBadRequest
@@ -17,6 +17,8 @@ from django.core.files.storage import default_storage
 from django.http import JsonResponse, HttpResponseForbidden
 from django.core import serializers
 from django.views.decorators.csrf import csrf_protect
+from .forms import ProfileUpdateForm
+
 
 import logging
 logger = logging.getLogger(__name__)
@@ -59,9 +61,11 @@ def is_librarian(user):
 @user_passes_test(is_librarian, login_url='/role-redirect/')
 def librarian_dashboard(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    request.user.is_librarian = True
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile' : user_profile,
     })
+
 
 
 def is_patron(user):
@@ -195,6 +199,41 @@ def UploadPfp(request):
 
     return render(request, "upload_profile_picture.html")
 
+@login_required
+# def update_profile(request):
+#     user = request.user
+#     if request.method == 'POST':
+#         # Handling the form submission
+#         form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
+        
+#         if form.is_valid():
+#             # if profile picture is updated, save it
+#             form.save()
+
+#             # if there is a UserProfile model to save other profile details like image
+#             profile = UserProfile.objects.get(user=user)
+#             if 'profile_picture' in request.FILES:
+#                 profile.image = request.FILES['profile_picture']
+#                 profile.save()
+
+#             messages.success(request, 'Your profile has been updated!')
+#             return redirect('profile_page')  # redirect to profile page after successful update
+#     else:
+#         form = ProfileUpdateForm(instance=user)
+
+#     return render(request, 'update_profile.html', {'form': form})
+def update_profile(request):
+    user_profile = UserProfile.objects.get(user=request.user)
+    
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=user_profile)
+        if form.is_valid():
+            form.save()
+            return render(request, 'profile_page.html', {'user_profile': user_profile})
+    else:
+        form = ProfileUpdateForm(instance=user_profile)
+
+    return render(request, 'update_profile.html', {'form': form, 'user_profile': user_profile})
 
 @login_required
 def image_upload(request):
@@ -273,6 +312,8 @@ def save_and_add_form_to_post_if_new(new_or_existing, form, post_data, post_name
         instance = form.save()
         post_data[post_name] = instance
 
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
 def equipment_create(request):
     if request.method == 'POST':
         # set up forms
@@ -542,6 +583,11 @@ def delete_usage(request, usage_id):
 
     return render(request, 'confirm_delete_usage.html', {'usage': usage})
 
+@login_required
+def profile_page(request):
+    user_profile = UserProfile.objects.get(user=request.user)
+    return render(request, 'profile_page.html', {'user_profile': user_profile})
+
 def delete_usage(request, usage_id):
     usage = get_object_or_404(UsageHistory, id=usage_id)
 
@@ -553,3 +599,11 @@ def delete_usage(request, usage_id):
         usage.delete()
         messages.success(request, "Usage record deleted successfully.")
         return redirect('patron_dashboard')
+    
+# provide user role context
+def is_librarian(request):
+    user = request.user
+    is_librarian = False
+    if user.is_authenticated and user.groups.filter(name="Librarian").exists():
+        is_librarian = True
+    return {'is_librarian': is_librarian}

@@ -1,18 +1,104 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
-    <title>Image Upload</title>
+    <title>Upload Profile Picture</title>
+
     <link rel="stylesheet" href="{% static 'bulma.min.css' %}">
+    <style>
+        body {
+            background-color: #f7f7f7;
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .file-label {
+            padding: 12px;
+            background-color: #4e73df;
+            color: #fff;
+            border-radius: 5px;
+            font-size: 1rem;
+            display: block;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .file-label:hover {
+            background-color: #2e59d9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .button {
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #4e73df;
+            color: white;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #2e59d9;
+        }
+
+        .uploaded-image {
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            padding: 5px;
+        }
+
+        .uploaded-image img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .uploaded-image p {
+            font-size: 1rem;
+            color: #555;
+        }
+    </style>
 </head>
+
+<div class="container mt-3">    
+    <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+        ← Back to Dashboard
+    </a>
+</div>
+
 <body>
     <div class="container">
         <div class="section">
-            <h1 class="is-size-1">Upload Image</h1>
+            <h1 class="is-size-1">Upload Your Profile Picture</h1>
             <hr><br>
 
             <form action="{% url 'upload' %}" method="post" enctype="multipart/form-data" class="form">
@@ -33,15 +119,17 @@
                 <br>
                 <div class="field">
                     <div class="control">
-                        <input type="submit" value="Submit" class="button is-primary" />
+                        <input type="submit" value="Upload" class="button is-primary" />
                     </div>
                 </div>
             </form>
 
             <br><br>
             {% if image_url %}
-                <p>File uploaded at: <a href="{{ image_url }}" target="_blank">{{ image_url }}</a></p>
-                <img src="{{ image_url }}" alt="Uploaded Image" style="max-width: 300px; border: 1px solid #ddd; padding: 5px;">
+                <div class="uploaded-image">
+                    <p>File uploaded at: <a href="{{ image_url }}" target="_blank">{{ image_url }}</a></p>
+                    <img src="{{ image_url }}" alt="Uploaded Image">
+                </div>
             {% endif %}
         </div>
     </div>

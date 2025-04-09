@@ -2,7 +2,8 @@ from django import forms
 # from gunicorn.config import User
 
 from . import models
-from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, User
+from django.contrib.auth.models import User
+from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, UserProfile
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -140,3 +141,13 @@ class ItemReviewForm(forms.ModelForm):
     class Meta:
         model = ItemReview
         fields = ['rating', 'comment']
+
+class ProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name']
+
+class UserProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ['image']
