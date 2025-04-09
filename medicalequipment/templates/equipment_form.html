@@ -41,35 +41,35 @@
                     <label class="btn btn-outline-secondary" for="create-new-type-btn">Create New Make/Model</label>
                 </div>
             </div>
-            <div id="use-existing-type-container" class="collapse">
-                <!-- <div class="row mb-3">
+            <div id="use-existing-type-container" class="collapse container">
+                <div class="row mb-3">
                     <div class="col-6">
-                        <label for="typeInput" class="form-label">Make/Model Name</label>
+                        <!-- <label for="typeInput" class="form-label">Make/Model Name</label>
                         <select id="typeInput" class="form-select typeContainer" name="type-name">
                             {% for type in types %}
                                 <option>
                                     {{ type.name }}
                                 </option>
                             {% endfor %}
-                        </select>
+                        </select> -->
+                        {{ equipment_form.type.errors }}
+                        {{ equipment_form.type.label_tag }} {{ equipment_form.type|add_class:"existing-type-input form-select" }}
                     </div>
-                </div> -->
-                {{ equipment_form.type.errors }}
-                {{ equipment_form.type.label_tag }} {{ equipment_form.type|add_class:"existing-type-input" }}
+                </div>
             </div>
-            <div id="create-new-type-container" class="collapse">
+            <div id="create-new-type-container" class="collapse container">
                 {{ type_form.non_field_errors }}
                 <div class="row mb-3">
                     <div class="col-6">
                         {{ type_form.name.errors }}
-                        {{ type_form.name.label_tag }} {{ type_form.name|add_class:"new-type-input" }}
+                        {{ type_form.name.label_tag }} {{ type_form.name|add_class:"new-type-input form-control" }}
                     </div>
                 </div>
         
                 <div class="row mb-3">
                     <div class="col-12">
                         {{ type_form.description.errors }}
-                        {{ type_form.description.label_tag }} {{ type_form.description|add_class:"new-type-input" }}
+                        {{ type_form.description.label_tag }} {{ type_form.description|add_class:"new-type-input form-control" }}
                     </div>
                 </div>
             </div>
@@ -91,42 +91,34 @@
                 </div>
             </div>
             <div id="use-existing-station-container" class="collapse container">
-                <!-- <div class="row mb-3">
+                <div class="row mb-3">
                     <div class="col-6">
-                        <label for="stationInput" class="form-label">Station Name</label>
-                        <select id="stationInput" class="form-select" name="station-name">
-                            {% for location in locations %}
-                                <option>
-                                    {{ location.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                        {{ equipment_form.location.errors }}
+                        {{ equipment_form.location.label_tag }} {{ equipment_form.location|add_class:"existing-station-input form-select" }}
                     </div>
-                </div> -->
-                {{ equipment_form.location.errors }}
-                {{ equipment_form.location.label_tag }} {{ equipment_form.location|add_class:"existing-station-input" }}
+                </div>
             </div>
             <div id="create-new-station-container" class="collapse container">
                 {{ station_form.non_field_errors }}
                 <div class="row mb-3">
                     <div class="col-6">
                         {{ station_form.name.errors }}
-                        {{ station_form.name.label_tag }} {{ station_form.name|add_class:"new-station-input" }}
+                        {{ station_form.name.label_tag }} {{ station_form.name|add_class:"new-station-input form-control" }}
                     </div>
                 </div>
         
                 <div class="row mb-3">
                     <div class="col-2">
                         {{ station_form.floor.errors }}
-                        {{ station_form.floor.label_tag }} {{ station_form.floor|add_class:"new-station-input" }}
+                        {{ station_form.floor.label_tag }} {{ station_form.floor|add_class:"new-station-input form-control" }}
                     </div>
                     <div class="col-4">
                         {{ station_form.latitude.errors }}
-                        {{ station_form.latitude.label_tag }} {{ station_form.latitude|add_class:"new-station-input" }}
+                        {{ station_form.latitude.label_tag }} {{ station_form.latitude|add_class:"new-station-input form-control" }}
                     </div>
                     <div class="col-4">
                         {{ station_form.longitude.errors }}
-                        {{ station_form.longitude.label_tag }} {{ station_form.longitude|add_class:"new-station-input" }}
+                        {{ station_form.longitude.label_tag }} {{ station_form.longitude|add_class:"new-station-input form-control" }}
                     </div>
                     <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
                 </div>
@@ -149,42 +141,34 @@
                 </div>
             </div>
             <div id="use-existing-dropoff-container" class="collapse container">
-                <!-- <div class="row mb-3">
+                <div class="row mb-3">
                     <div class="col-6">
-                        <label for="dropoffInput" class="form-label">Station Name</label>
-                        <select id="dropoffInput" class="form-select" name="dropoff-name">
-                            {% for location in locations %}
-                                <option>
-                                    {{ location.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                        {{ equipment_form.dropoff_location.errors }}
+                        {{ equipment_form.dropoff_location.label_tag }} {{ equipment_form.dropoff_location|add_class:"existing-dropoff-input form-select" }}
                     </div>
-                </div> -->
-                {{ equipment_form.dropoff_location.errors }}
-                {{ equipment_form.dropoff_location.label_tag }} {{ equipment_form.dropoff_location|add_class:"existing-dropoff-input" }}
+                </div>
             </div>
             <div id="create-new-dropoff-container" class="collapse container">
                 {{ dropoff_form.non_field_errors }}
                 <div class="row mb-3">
                     <div class="col-6">
                         {{ dropoff_form.name.errors }}
-                        {{ dropoff_form.name.label_tag }} {{ dropoff_form.name|add_class:"new-dropoff-input" }}
+                        {{ dropoff_form.name.label_tag }} {{ dropoff_form.name|add_class:"new-dropoff-input form-control" }}
                     </div>
                 </div>
         
                 <div class="row mb-3">
                     <div class="col-2">
                         {{ dropoff_form.floor.errors }}
-                        {{ dropoff_form.floor.label_tag }} {{ dropoff_form.floor|add_class:"new-dropoff-input" }}
+                        {{ dropoff_form.floor.label_tag }} {{ dropoff_form.floor|add_class:"new-dropoff-input form-control" }}
                     </div>
                     <div class="col-4">
                         {{ dropoff_form.latitude.errors }}
-                        {{ dropoff_form.latitude.label_tag }} {{ dropoff_form.latitude|add_class:"new-dropoff-input" }}
+                        {{ dropoff_form.latitude.label_tag }} {{ dropoff_form.latitude|add_class:"new-dropoff-input form-control" }}
                     </div>
                     <div class="col-4">
                         {{ dropoff_form.longitude.errors }}
-                        {{ dropoff_form.longitude.label_tag }} {{ dropoff_form.longitude|add_class:"new-dropoff-input" }}
+                        {{ dropoff_form.longitude.label_tag }} {{ dropoff_form.longitude|add_class:"new-dropoff-input form-control" }}
                     </div>
                     <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
                 </div>
@@ -218,26 +202,18 @@
                     <label class="btn btn-outline-secondary" for="create-new-department-btn">Create New Department</label>
                 </div>
             </div>
-            <div id="use-existing-department-container" class="collapse">
-                <!-- <div class="row mb-3">
+            <div id="use-existing-department-container" class="collapse container">
+                <div class="row mb-3">
                     <div class="col-6">
-                        <label for="typeInput" class="form-label">Make/Model Name</label>
-                        <select id="typeInput" class="form-select typeContainer" name="type-name">
-                            {% for type in types %}
-                                <option>
-                                    {{ type.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                        {{ equipment_form.department.errors }}
+                        {{ equipment_form.department.label_tag }} {{ equipment_form.department|add_class:"existing-department-input form-select" }}
                     </div>
-                </div> -->
-                {{ equipment_form.department.errors }}
-                {{ equipment_form.department.label_tag }} {{ equipment_form.department|add_class:"existing-department-input" }}
+                </div>
             </div>
-            <div id="create-new-department-container" class="collapse">
+            <div id="create-new-department-container" class="collapse container">
                 {{ department_form.non_field_errors }}
                 {{ department_form.name.errors }}
-                {{ department_form.name.label_tag }} {{ department_form.name|add_class:"new-department-input" }}
+                {{ department_form.name.label_tag }} {{ department_form.name|add_class:"new-department-input form-control" }}
             </div>
         </div>
 

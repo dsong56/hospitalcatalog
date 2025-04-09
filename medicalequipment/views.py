@@ -320,17 +320,19 @@ def equipment_create(request):
         context['new_or_existing_department'] = 'existing'
         if not equipment_form.is_valid():
             return render(request, 'equipment_form.html', context)
+        
+        equipment = equipment_form.save(commit=False)
 
         # upload image 
         image_file = equipment_form.cleaned_data['file']
-        filename = image_file.name
-        file_url = upload_file_to_s3(image_file, filename)
-        if not file_url:
-            equipment_form.add_error('file', 'Was not able to upload file')
-            return render(request, 'equipment_form.html', context)
-
-        equipment = equipment_form.save(commit=False)
-        equipment.image = file_url
+        if image_file:
+            filename = image_file.name
+            file_url = upload_file_to_s3(image_file, filename)
+            if not file_url:
+                equipment_form.add_error('file', 'Was not able to upload file')
+                return render(request, 'equipment_form.html', context)
+            equipment.image = file_url
+        
         equipment.save()
         return redirect('equipment_list')  # redirect to the equipment list after successful save
     

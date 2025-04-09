@@ -39,7 +39,7 @@ class UsageHistoryForm(forms.ModelForm):
 
         
 class EquipmentForm(forms.ModelForm):
-    file = forms.FileField()
+    file = forms.FileField(required=False)
     class Meta:
         model = Equipment
         fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out', 'clean_status']
@@ -53,6 +53,9 @@ class TypeForm(forms.ModelForm):
     class Meta:
         model = Type
         fields = ['name', 'description']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows':3})
+        }
 
 class CollectionForm(forms.ModelForm):
     class Meta:
