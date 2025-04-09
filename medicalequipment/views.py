@@ -81,20 +81,31 @@ def patron_dashboard(request):
         'user_profile': user_profile,
     })
 
+def guest_dashboard(request):
+    unassigned = Equipment.objects.filter(collections=None)
+    public_collections = Collection.objects.filter(is_public=True)
+    public_equipment = Equipment.objects.filter(collections__in=public_collections)
+    guest_visible = (unassigned | public_equipment).distinct()
+
+    return render(request, 'medicalequipment/guest_dashboard.html', {
+        'equipment': guest_visible
+    })
+
 
 @login_required
 def role_based_redirect(request):
-    # Direct all users to Patron Dashboard
-    if request.user.groups.filter(name='Librarian').exists():
-        return redirect('librarian_dashboard')
-    elif request.user.groups.filter(name='Patron').exists():
-        return redirect('patron_dashboard')
+    if request.user.is_authenticated:
+        if request.user.groups.filter(name='Librarian').exists():
+            return redirect('librarian_dashboard')
+        elif request.user.groups.filter(name='Patron').exists():
+            return redirect('patron_dashboard')
+        else:
+            patron_group, _ = Group.objects.get_or_create(name='Patron')
+            request.user.groups.add(patron_group)
+            print(f"User {request.user.username} auto-added to Patron group (Fallback)")
+            return redirect('patron_dashboard')
     else:
-        # Automatically add Patron group if missing
-        patron_group, _ = Group.objects.get_or_create(name='Patron')
-        request.user.groups.add(patron_group)
-        print(f"User {request.user.username} auto-added to Patron group (Fallback)")
-        return redirect('patron_dashboard')
+        return redirect('guest_dashboard')
 
 # ✅ Add Equipment Usage
 @login_required
@@ -499,7 +510,7 @@ def collection_users(request, pk):
 def equipment_detail(request, pk):
     equipment = get_object_or_404(Equipment, pk=pk)
     reviews = equipment.reviews.order_by('-created_at')
-    collections = equipment.collection_set.all()
+    collections = equipment.collections.all()
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect('account_login')  # or return 403 if you prefer

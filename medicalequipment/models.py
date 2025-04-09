@@ -13,8 +13,6 @@ from django.conf import settings
 
 from medicalequipment.settings import AWS_S3_CUSTOM_DOMAIN
 
-import logging
-logger = logging.getLogger(__name__)
 
 class Location(models.Model):
     name = models.CharField(max_length=200)
@@ -98,13 +96,12 @@ def assign_user_group(user):
 class Collection(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    is_public = models.BooleanField(default=True) 
+    is_public = models.BooleanField(default=True)
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
-    shared_users = models.ManyToManyField(User)
-    items = models.ManyToManyField(Equipment)
+    shared_users = models.ManyToManyField(User, blank=True)
+    items = models.ManyToManyField(Equipment, related_name='collections', blank=True)
 
     def save(self, *args, **kwargs):
-        logger.warning(self.creator.userprofile.role)
         if hasattr(self.creator, 'userprofile') and self.creator.userprofile.role == 'patron':
             self.is_public = True
         super().save(*args, **kwargs)

@@ -97,7 +97,7 @@ class RemoveCollectionFromEquipmentForm(forms.Form):
         self.equipment = kwargs.pop('equipment', None)
         super().__init__(*args, **kwargs)
         if self.equipment:
-            self.fields['collection'].queryset = self.equipment.collection_set.all()
+            self.fields['collection'].queryset = self.equipment.collections.all()
 
     def save(self, commit=True):
         instance = self.cleaned_data['collection']

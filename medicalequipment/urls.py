@@ -37,6 +37,7 @@ urlpatterns = [
     path('success/', success, name='success'),
     path("patron/", patron_dashboard, name="patron_dashboard"),
     path("librarian/", librarian_dashboard, name="librarian_dashboard"),
+    path('guest', views.guest_dashboard, name='guest_dashboard'),
     path("role-redirect/", role_based_redirect, name="role_redirect"),
     path('add-usage/', add_usage, name='add_usage'),
     path('view-usage/', view_usage, name='view_usage'),
