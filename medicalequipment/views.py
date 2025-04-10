@@ -611,18 +611,6 @@ def delete_usage(request, usage_id):
 def profile_page(request):
     user_profile = UserProfile.objects.get(user=request.user)
     return render(request, 'profile_page.html', {'user_profile': user_profile})
-
-def delete_usage(request, usage_id):
-    usage = get_object_or_404(UsageHistory, id=usage_id)
-
-    if usage.user != request.user:
-        messages.error(request, "You can only delete your own usage records.")
-        return redirect('patron_dashboard')
-
-    if request.method == 'POST':
-        usage.delete()
-        messages.success(request, "Usage record deleted successfully.")
-        return redirect('patron_dashboard')
     
 # provide user role context
 def is_librarian(request):
