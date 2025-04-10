@@ -1,4 +1,3 @@
-import form
 from django.db import models
 from django.contrib.auth.models import Group, User
 from django import forms
@@ -10,6 +9,8 @@ from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 from storages.backends.s3boto3 import S3Boto3Storage
 from django.conf import settings
+from django import forms
+
 
 
 from medicalequipment.settings import AWS_S3_CUSTOM_DOMAIN

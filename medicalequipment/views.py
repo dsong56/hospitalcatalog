@@ -6,6 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
 from . import forms
+from django import forms
 from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddCollectionToEquipmentForm, RemoveCollectionFromEquipmentForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection, UserProfile
 from .settings import *

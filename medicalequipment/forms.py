@@ -3,6 +3,7 @@ from django import forms
 
 from . import models
 from django.contrib.auth.models import User
+from django import forms
 from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, UserProfile, EquipmentUsageRequest
 
 class SortForm(forms.Form):
