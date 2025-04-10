@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h2>My Equipment Usage History</h2>
+<h2>My Equipment Request History</h2>
 <table class="table">
     <thead>
         <tr>
@@ -17,7 +17,7 @@
             <td>{{ usage.equipment.type.name }}</td>
             <td>{{ usage.start_time }}</td>
             <td>{{ usage.end_time }}</td>
-            <td>{{ usage.returned_condition }}</td>
+            <td><strong>{{ usage.get_status_display }}</strong></td>
             <td>
                 <form action="{% url 'delete_usage' usage.id %}" method="post" style="display:inline;">
                     {% csrf_token %}

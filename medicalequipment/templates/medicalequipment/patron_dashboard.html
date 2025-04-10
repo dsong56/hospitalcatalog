@@ -7,11 +7,11 @@
     <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
     <p>You are logged in as a Patron.</p>
     <a href="{% url 'equipment_list' %}" class="btn btn-primary">Search Equipment</a>
-    <a href="{% url 'add_usage' %}" class="btn btn-primary">Add Equipment Usage</a>
+    <a href="{% url 'add_usage' %}" class="btn btn-primary">Request Equipment Usage</a>
     <a href="{% url 'collection_list' %}" class="btn btn-primary">View Collections</a>
 
     <div class="mt-4">
-        <h3>Your Recent Equipment Usage</h3>
+        <h3>Your Recent Equipment Usage Requests</h3>
         {% if usage_history %}
             <ul class="list-group">
                 {% for usage in usage_history %}
@@ -19,7 +19,7 @@
                         <strong>{{ usage.equipment.type.name }}</strong><br>
                         Start Time: {{ usage.start_time }}<br>
                         End Time: {{ usage.end_time }}<br>
-                        Returned Condition: {{usage.returned_condition}}<br>
+                        Status: <strong>{{ usage.get_status_display }}</strong><br>
 
                         {% if usage.user == request.user %}
                             <form action="{% url 'delete_usage' usage.id %}" method="post" style="display:inline;">
@@ -33,5 +33,6 @@
         {% else %}
             <p>No usage history found.</p>
         {% endif %}
-
+    </div>
+</div>
 {% endblock %}

@@ -18,6 +18,21 @@ from django.http import JsonResponse, HttpResponseForbidden
 from django.core import serializers
 from django.views.decorators.csrf import csrf_protect
 from .forms import ProfileUpdateForm
+from django.shortcuts import render, redirect
+from .forms import EquipmentUsageRequestForm
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.models import User
+from .models import EquipmentUsageRequest
+from django.shortcuts import get_object_or_404
+from .models import UsageHistory
+from django.shortcuts import render
+from .models import EquipmentUsageRequest, UserProfile
+from django.shortcuts import get_object_or_404, redirect
+from django.http import HttpResponseNotFound
+from .models import EquipmentUsageRequest
+
+
 
 
 import logging
@@ -57,13 +72,16 @@ def is_librarian(user):
         return True
     raise PermissionDenied
 
+
 @login_required
 @user_passes_test(is_librarian, login_url='/role-redirect/')
 def librarian_dashboard(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
-    request.user.is_librarian = True
+    usage_history = EquipmentUsageRequest.objects.filter(status='pending')
+
     return render(request, "medicalequipment/librarian_dashboard.html", {
-        'user_profile' : user_profile,
+        'user_profile': user_profile,
+        'usage_history': usage_history,
     })
 
 
@@ -73,47 +91,49 @@ def is_patron(user):
         return True
     raise PermissionDenied
 
-@login_required
-def patron_dashboard(request):
-    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
-    return render(request, "medicalequipment/patron_dashboard.html", {
-        'user': request.user,  # ✅ Pass the user object to the template
-        'user_profile': user_profile,
-    })
-
 
 @login_required
 def role_based_redirect(request):
-    # Direct all users to Patron Dashboard
     if request.user.groups.filter(name='Librarian').exists():
         return redirect('librarian_dashboard')
     elif request.user.groups.filter(name='Patron').exists():
         return redirect('patron_dashboard')
     else:
-        # Automatically add Patron group if missing
         patron_group, _ = Group.objects.get_or_create(name='Patron')
         request.user.groups.add(patron_group)
         print(f"User {request.user.username} auto-added to Patron group (Fallback)")
         return redirect('patron_dashboard')
 
-# ✅ Add Equipment Usage
+@login_required
+@user_passes_test(is_patron)
+def request_usage(request):
+    if request.method == 'POST':
+        form = EquipmentUsageRequestForm(request.POST)
+        if form.is_valid():
+            usage_request = form.save(commit=False)
+            usage_request.user = request.user
+            usage_request.status = 'pending'
+            usage_request.save()
+            return redirect('view_usage')
+    else:
+        form = EquipmentUsageRequestForm()
+    return render(request, 'request_usage.html', {'form': form})
+
+
+
 @login_required
 @user_passes_test(is_patron)
 def add_usage(request):
     if request.method == 'POST':
-        form = forms.UsageHistoryForm(request.POST)
+        form = EquipmentUsageRequestForm(request.POST)
         if form.is_valid():
             usage = form.save(commit=False)
             usage.user = request.user
+            usage.status = EquipmentUsageRequest.PENDING
             usage.save()
             return redirect('view_usage')
     else:
-        form = forms.UsageHistoryForm()
-        form.fields['equipment'].queryset = Equipment.objects.all()
-
-    # Debug: Print available equipment in the form
-    print(form.fields['equipment'].queryset)
-
+        form = EquipmentUsageRequestForm()
     return render(request, 'add_usage.html', {'form': form})
 
 
@@ -165,17 +185,19 @@ def upload_file_to_s3(file, filename):
 @login_required
 @user_passes_test(is_patron)
 def view_usage(request):
-    usage_history = UsageHistory.objects.filter(user=request.user).order_by('-start_time')
+    usage_history = EquipmentUsageRequest.objects.filter(user=request.user)
     return render(request, 'view_usage.html', {'usage_history': usage_history})
 
+
 @login_required
+@user_passes_test(is_patron)
 def patron_dashboard(request):
-    usage_history = UsageHistory.objects.filter(user=request.user)
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    usage_history = EquipmentUsageRequest.objects.filter(user=request.user)
     return render(request, "medicalequipment/patron_dashboard.html", {
         'user': request.user,
-        'usage_history': usage_history,
         'user_profile': user_profile,
+        'usage_history': usage_history,
     })
 
 def search_equipment_by_qr(request):
@@ -575,30 +597,21 @@ def delete_review(request, review_id):
 
 @login_required
 def delete_usage(request, usage_id):
-    usage = get_object_or_404(UsageHistory, id=usage_id)
+    print(f"Attempting to delete usage with ID: {usage_id}")
+    usage_request = get_object_or_404(EquipmentUsageRequest, id=usage_id, user=request.user)
+    print(f"Found usage: {usage_request}")
 
     if request.method == 'POST':
-        usage.delete()
+        usage_request.delete()
+        print(f"Usage with ID: {usage_id} deleted")
         return redirect('patron_dashboard')
 
-    return render(request, 'confirm_delete_usage.html', {'usage': usage})
+    return render(request, 'confirm_delete_usage.html', {'usage_request': usage_request})
 
 @login_required
 def profile_page(request):
     user_profile = UserProfile.objects.get(user=request.user)
     return render(request, 'profile_page.html', {'user_profile': user_profile})
-
-def delete_usage(request, usage_id):
-    usage = get_object_or_404(UsageHistory, id=usage_id)
-
-    if usage.user != request.user:
-        messages.error(request, "You can only delete your own usage records.")
-        return redirect('patron_dashboard')
-
-    if request.method == 'POST':
-        usage.delete()
-        messages.success(request, "Usage record deleted successfully.")
-        return redirect('patron_dashboard')
     
 # provide user role context
 def is_librarian(request):
@@ -607,3 +620,40 @@ def is_librarian(request):
     if user.is_authenticated and user.groups.filter(name="Librarian").exists():
         is_librarian = True
     return {'is_librarian': is_librarian}
+
+
+@login_required
+@user_passes_test(is_librarian)
+def review_usage_requests(request):
+    usage_requests = EquipmentUsageRequest.objects.filter(status=EquipmentUsageRequest.PENDING)
+
+    if request.method == 'POST':
+        request_id = request.POST.get('request_id')
+        status = request.POST.get('status')
+        usage_request = EquipmentUsageRequest.objects.get(id=request_id)
+        usage_request.status = status
+        if status == EquipmentUsageRequest.APPROVED:
+            usage_request.librarian = request.user
+        usage_request.save()
+        return redirect('review_usage_requests')
+
+    return render(request, 'review_usage_requests.html', {'usage_requests': usage_requests})
+
+
+def approve_request(request, request_id):
+    usage_request = get_object_or_404(EquipmentUsageRequest, id=request_id)
+    if request.user.groups.filter(name='Librarian').exists():
+        usage_request.status = 'approved'
+        usage_request.librarian = request.user
+        usage_request.save()
+    return redirect('librarian_dashboard')
+
+def reject_request(request, request_id):
+    usage = get_object_or_404(EquipmentUsageRequest, id=request_id)
+    if request.user.groups.filter(name='Librarian').exists():
+        usage.status = 'rejected'
+        usage.librarian = request.user
+        usage.save()
+    return redirect('librarian_dashboard')
+
+
