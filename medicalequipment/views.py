@@ -22,6 +22,7 @@ from django.shortcuts import render, redirect
 from .forms import EquipmentUsageRequestForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.models import User
 from .models import EquipmentUsageRequest
 from django.shortcuts import get_object_or_404
 from .models import UsageHistory
@@ -621,7 +622,8 @@ def is_librarian(request):
     return {'is_librarian': is_librarian}
 
 
-@user_passes_test(lambda u: u.groups.filter(name='Librarian').exists())
+@login_required
+@user_passes_test(is_librarian)
 def review_usage_requests(request):
     usage_requests = EquipmentUsageRequest.objects.filter(status=EquipmentUsageRequest.PENDING)
 
@@ -637,12 +639,11 @@ def review_usage_requests(request):
 
     return render(request, 'review_usage_requests.html', {'usage_requests': usage_requests})
 
-@login_required
-@user_passes_test(is_librarian)
+
 def approve_request(request, request_id):
     usage_request = get_object_or_404(EquipmentUsageRequest, id=request_id)
     if request.user.groups.filter(name='Librarian').exists():
-        usage_request.status = EquipmentUsageRequest.APPROVED
+        usage_request.status = 'approved'
         usage_request.librarian = request.user
         usage_request.save()
     return redirect('librarian_dashboard')
