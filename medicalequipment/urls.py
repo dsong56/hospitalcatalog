@@ -21,10 +21,10 @@ from medicalequipment import views
 from . import views
 from .views import (medicalequipment, success, fail,
                     role_based_redirect, patron_dashboard,
-                    librarian_dashboard, add_usage, view_usage,
+                    librarian_dashboard, request_usage, review_usage_requests, view_usage,
                     EquipmentListView, equipment_create,
-                    DepartmentCreateView, TypeCreateView,
-                    LocationCreateView, EquipmentDetailView,
+                    DepartmentCreateView, TypeCreateView, delete_usage,
+                    LocationCreateView, EquipmentDetailView, UsageHistory,
                     search_equipment_by_qr, UploadPfp)
 
 
@@ -38,7 +38,6 @@ urlpatterns = [
     path("patron/", patron_dashboard, name="patron_dashboard"),
     path("librarian/", librarian_dashboard, name="librarian_dashboard"),
     path("role-redirect/", role_based_redirect, name="role_redirect"),
-    path('add-usage/', add_usage, name='add_usage'),
     path('view-usage/', view_usage, name='view_usage'),
     path('search/', EquipmentListView.as_view(), name='equipment_list'),
     path('new/', equipment_create, name='equipment_create'),
@@ -55,9 +54,13 @@ urlpatterns = [
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
     path('equipment/<int:equipment_id>/update_status/', views.update_equipment_status, name='update_equipment_status'),
     path('usage/delete/<int:usage_id>/', views.delete_usage, name='delete_usage'),
-    path('delete-usage/<int:usage_id>/', views.delete_usage, name='delete_usage'),
     path('collections/<int:pk>/items/', views.collection_items, name='items_collection'),
     path('collections/<int:pk>/users/', views.collection_users, name='users_collection'),
     path('profile/', views.profile_page, name='profile_page'),
     path('update-profile/', views.update_profile, name='update_profile'),
+    path('request-usage/', views.request_usage, name='request_usage'),
+    path('review-usage-requests/', views.review_usage_requests, name='review_usage_requests'),
+    path('add-usage/', views.add_usage, name='add_usage'),
+    path('approve-request/<int:request_id>/', views.approve_request, name='approve_request'),
+    path('reject-request/<int:request_id>/', views.reject_request, name='reject_request'),
 ]

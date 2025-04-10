@@ -2,10 +2,34 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Welcome, {{ request.user.first_name }}!</h2>
+    <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
     <p>You are logged in as a Librarian.</p>
 
     <a href="{% url 'equipment_create' %}" class="btn btn-primary">Add New Equipment</a>
     <a href="{% url 'equipment_list' %}" class="btn btn-primary">Search Equipment</a>
+
+    <h3>Equipment Usage Requests</h3>
+    {% if usage_history %}
+        <ul class="list-group">
+            {% for request in usage_history %}
+                <li class="list-group-item">
+                    <strong>{{ request.equipment.name }}</strong><br>
+                    Start Time: {{ request.start_time }}<br>
+                    End Time: {{ request.end_time }}<br>
+                    Status: {{ request.status }}<br>
+                    <form action="{% url 'approve_request' request.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                    </form>
+                    <form action="{% url 'reject_request' request.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No pending requests found.</p>
+    {% endif %}
 </div>
 {% endblock %}

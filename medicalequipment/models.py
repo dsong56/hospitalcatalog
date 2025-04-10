@@ -1,3 +1,4 @@
+import form
 from django.db import models
 from django.contrib.auth.models import Group, User
 from django import forms
@@ -58,17 +59,44 @@ class CleanStatus(models.Model):
      def __str__(self):
          return self.name
 
+class EquipmentUsageRequest(models.Model):
+    PENDING = 'pending'
+    APPROVED = 'approved'
+    REJECTED = 'rejected'
+
+    STATUS_CHOICES = [
+        (PENDING, 'Pending'),
+        (APPROVED, 'Approved'),
+        (REJECTED, 'Rejected'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    equipment = models.ForeignKey(Equipment, on_delete=models.CASCADE)
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    librarian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_requests')
+    request_time = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        equipment_name = self.equipment.type.name if self.equipment.type else "Unknown"
+        return f"Request by {self.user.username} for {equipment_name} from {self.start_time} to {self.end_time} - Status: {self.get_status_display()}"
+
+
+
 class UsageHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     equipment = models.ForeignKey(Equipment, on_delete=models.CASCADE)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
-    returned_condition = models.CharField(
-        max_length=10, choices=[('Clean', 'Clean'), ('Unclean', 'Unclean')], default='Unclean'
+    status = models.CharField(
+        max_length=10,
+        choices=[('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')],
+        default='pending'
     )
-    def __str__(self):
-        return f"{self.user.username} used {self.equipment.type.name} from {self.start_time} to {self.end_time}, condition: {self.returned_condition}"
 
+    def __str__(self):
+        return f"{self.user.username} requested {self.equipment.type.name} from {self.start_time} to {self.end_time}, status: {self.status}"
 
 
 class UserProfile(models.Model):

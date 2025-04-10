@@ -9,15 +9,14 @@
     <p>Are you sure you want to delete the following usage record?</p>
 
     <ul>
-        <li><strong>Equipment:</strong> {{ usage.equipment }}</li>
-        <li><strong>Start Time:</strong> {{ usage.start_time }}</li>
-        <li><strong>End Time:</strong> {{ usage.end_time }}</li>
+        <li><strong>Equipment:</strong> {{ usage_request.equipment }}</li>
+        <li><strong>Start Time:</strong> {{ usage_request.start_time }}</li>
+        <li><strong>End Time:</strong> {{ usage_request.end_time }}</li>
     </ul>
 
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Delete</button>
-        <a href="{% url 'patron_dashboard' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+    <form action="{% url 'delete_usage' usage.id %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+</form>
 </div>
 {% endblock %}

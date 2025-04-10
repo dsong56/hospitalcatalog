@@ -3,7 +3,7 @@ from django import forms
 
 from . import models
 from django.contrib.auth.models import User
-from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, UserProfile
+from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, UserProfile, EquipmentUsageRequest
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -22,6 +22,22 @@ class SortForm(forms.Form):
             self.fields['latitude'].required = True
             self.fields['longitude'].required = True
 
+class EquipmentUsageRequestForm(forms.ModelForm):
+    class Meta:
+        model = EquipmentUsageRequest
+        fields = ['equipment', 'start_time', 'end_time']
+
+    start_time = forms.DateTimeField(widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}))
+    end_time = forms.DateTimeField(widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}))
+
+    def save(self, commit=True):
+        usage_request = super().save(commit=False)
+        usage_request.status = EquipmentUsageRequest.PENDING
+        if commit:
+            usage_request.save()
+        return usage_request
+
+
 class LocationForm(forms.ModelForm):
     class Meta:
         model = Location
@@ -30,12 +46,11 @@ class LocationForm(forms.ModelForm):
 class UsageHistoryForm(forms.ModelForm):
     class Meta:
         model = UsageHistory
-        fields = ['equipment', 'start_time', 'end_time', 'returned_condition']
+        fields = ['equipment', 'start_time', 'end_time']
         widgets = {
             'equipment': forms.Select(attrs={'class': 'form-control', 'id': 'id_equipment'}),
             'start_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_start_time', 'type': 'datetime-local'}),
             'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'id': 'id_end_time', 'type': 'datetime-local'}),
-            'returned_condition': forms.Select(attrs={'class': 'form-control', 'id': 'id_returned_condition'}),  # Dropdown for condition
         }
 
         
