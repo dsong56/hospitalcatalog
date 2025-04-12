@@ -1,5 +1,6 @@
 from django.shortcuts import redirect, render, HttpResponseRedirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Group
@@ -33,6 +34,7 @@ from .models import EquipmentUsageRequest, UserProfile
 from django.shortcuts import get_object_or_404, redirect
 from django.http import HttpResponseNotFound
 from .models import EquipmentUsageRequest
+from functools import wraps
 
 
 
@@ -74,6 +76,35 @@ def is_librarian(user):
         return True
     raise PermissionDenied
 
+def is_librarian(user):
+    if user.groups.filter(name="Librarian").exists():
+        return True
+    raise PermissionDenied
+
+def can_user_access_collection(collection, user):
+    return collection.shared_users.filter(id=user.id).exists() or collection.is_public or user.groups.filter(name="Librarian").exists()
+
+class UserCanAccessCollectionMixin:
+    def dispatch(self, request, *args, **kwargs):
+        collection = self.get_object()
+        if can_user_access_collection(collection, request.user):
+            return super().dispatch(request, *args, **kwargs)
+        raise PermissionDenied
+
+def can_user_edit_collection(collection, user):
+    return collection.creator == user or user.groups.filter(name="Librarian").exists()
+
+# created with healthy input from chatgpt
+def user_can_edit_collection_test(pk_kwarg='pk'):
+    def decorator(func):
+        @wraps(func)
+        def _wrapped(request, *args, **kwargs):
+            collection = get_object_or_404(Collection, pk=kwargs[pk_kwarg])
+            if can_user_edit_collection(collection, request.user):
+                return func(request, *args, **kwargs)
+            raise PermissionDenied
+        return _wrapped
+    return decorator
 
 @login_required
 @user_passes_test(is_librarian, login_url='/role-redirect/')
@@ -446,6 +477,7 @@ def create_collection(request):
     return render(request, 'collection_form.html', {'form': form})
 
 @login_required
+@user_can_edit_collection_test()
 def edit_collection(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
     if collection.creator != request.user:
@@ -457,6 +489,7 @@ def edit_collection(request, pk):
     return render(request, 'collection_form.html', {'form': form})
 
 @login_required
+@user_can_edit_collection_test()
 def delete_collection(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
     if collection.creator != request.user:
@@ -467,8 +500,7 @@ def delete_collection(request, pk):
         return redirect('collection_list')
     return render(request, 'confirm_delete.html', {'collection': collection})
 
-@method_decorator(login_required, name='dispatch')
-class CollectionListView(generic.ListView):
+class CollectionListView(LoginRequiredMixin, generic.ListView):
     model = Collection
     template_name = 'collection_list.html'
     context_object_name = 'collections'
@@ -480,9 +512,7 @@ class CollectionListView(generic.ListView):
             queryset = queryset.filter(name__icontains=search_query)
         return queryset
 
-
-@method_decorator(login_required, name='dispatch')
-class CollectionDetailView(generic.DetailView):
+class CollectionDetailView(LoginRequiredMixin, UserCanAccessCollectionMixin, generic.DetailView):
     model = Collection
     template_name = 'collection_detail.html'
     
@@ -505,6 +535,7 @@ class CollectionDetailView(generic.DetailView):
             
 
 @login_required
+@user_can_edit_collection_test()
 def collection_add_item(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
     if collection.creator != request.user:
@@ -524,6 +555,7 @@ def collection_add_item(request, pk):
     })
 
 @login_required
+@user_can_edit_collection_test()
 def collection_add_users(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
     if collection.creator != request.user:

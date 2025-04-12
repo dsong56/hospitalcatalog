@@ -20,20 +20,23 @@
         height:100%;
         top:0;
         left: 0;
-
         z-index: 1;
+    }
+    .above-div-link {
+        z-index: 1;
+        position: relative;
     }
 </style>
 <h2>{{ collection.name }}</h2>
 {{ collection.description }}
 
-<hr>
-<div class="container">
-    <div class="row mb-3">
+<hr class="mt-4">
+<div class="container mb-4">
+    <div class="row">
         <div class="col-6 me-auto">
             <form method="get">
                 <div class="input-group">
-                    <input type="text" name="search" placeholder="Search collections..." value="{{ request.GET.search }}" class="form-control">
+                    <input type="text" name="search" placeholder="Search collection items..." value="{{ request.GET.search }}" class="form-control">
                     <button type="submit" class="btn btn-primary input-group-append d-flex align-items-center justify-content-center">
                         <i class="material-icons">search</i>
                     </button>
@@ -52,43 +55,43 @@
 </div>
 <ul class="p-0 my-3 list-unstyled">
     {% for equipment in items %}
-        <li class="row my-2 p-2 rounded position-relative">
+        <li class="d-flex my-2 p-2 rounded position-relative hover-border">
+            <a class="div-link" href="{% url 'equipment_detail' equipment.pk %}"></a>
             <div class="col-auto me-3 div-h-150">
                 <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">
             </div>
-            <div class="col-auto me-auto text-truncate">
-                <h6 class="mb-1">{{ equipment.type.name }}</h6>
+            <div class="col-8 text-truncate">
+                <h5 class="mb-1">{{ equipment.type.name }}</h5>
                 <div class="row mt-1 mb-2">
-                    <div class="col-auto text-truncate">
+                    <div class="col-auto">
                         {% if equipment.clean_status %}
-                            Clean and Ready
+                            <span class="badge bg-success">Clean and Ready</span>
                         {% else %}
-                            Dirty 
+                            <span class="badge bg-danger">Dirty</span>
                         {% endif %}
                     </div>
                     &bull;
-                    <div class="col-auto text-truncate">
-                        At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
+                    <div class="col-auto d-flex justify-content-center align-items-center">
+                        <i class="material-icons">location_on</i> At {{ equipment.location.name }}, Floor {{ equipment.location.floor }}
                     </div>
                     &bull;
-                    <div class="col-auto text-truncate">
-                        Owned by {{ equipment.department.name }}
+                    <div class="col-auto d-flex justify-content-center align-items-center">
+                        <i class="material-icons">business</i> Owned by {{ equipment.department.name }}
                     </div>
                 </div>
                 <div class="text-muted text-wrap mt-2 h-100">
-                    Description of make/model: {{ equipment.type.description }}
+                    <strong>Description:</strong> {{ equipment.type.description }}
                 </div>
             </div>
             {% if collection.creator == user %}
-                <div class="col-auto me-1 d-flex flex-column align-items-center justify-content-end">
+                <div class="col-auto ms-auto d-flex flex-column align-items-center justify-content-start">
                     <form method="POST">
                         {% csrf_token %}
-                        <button class="btn btn-primary" name="delete_item" value="{{ equipment.pk }}">Delete</button>
+                        <button class="btn btn-danger above-div-link" name="delete_item" value="{{ equipment.pk }}">Remove</button>
                     </form>
                 </div>
             {% endif %}
         </li>
-        <br>
     {% empty %}
         {% if error_message %}
             <li class="d-flex justify-content-center my-4 text-muted">
@@ -96,7 +99,7 @@
             </li>
         {% else %}
             <li class="d-flex justify-content-center my-4 text-muted">
-                No equipment added to collection
+                No equipment found
             </li>
         {% endif %}
     {% endfor %}
