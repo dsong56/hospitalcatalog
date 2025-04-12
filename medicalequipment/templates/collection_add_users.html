@@ -1,13 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 {% load widget_tweaks %}
+{% load collections_tags %}
 
 <div class="container my-3 ps-0">
   <a href="{% url 'detail_collection' collection.pk %}" class="btn btn-outline-secondary">
       ← Back to Collection
   </a>
 </div>
-{% if collection.creator == user %}
+
+{% if collection.is_public %}
+<div class="w-100 d-flex justify-content-center align-items-center">
+  <div class="text-muted">This is a public collection</div>
+</div>
+{% else %}
+{% if user|can_edit:collection %}
   <form method="POST">
     {% csrf_token %}
     <div class="row align-items-end">
@@ -64,4 +71,5 @@
       {% endfor %}
     </ul>
 </div>
+{% endif %}
 {% endblock %}

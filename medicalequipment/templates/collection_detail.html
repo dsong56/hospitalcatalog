@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 {% load widget_tweaks %}
+{% load collections_tags %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <style>
     .div-h-150 {
@@ -49,13 +50,15 @@
                 </div>
             </form>
         </div>
-        {% if collection.creator == user %}
+        {% if user|can_edit:collection %}
             <div class="col-auto">
                 <a href="{% url 'add_item_collection' collection.pk %}" class="btn btn-primary">Add Item</a>
             </div>
-            <div class="col-auto">
-                <a href="{% url 'add_users_collection' collection.pk %}" class="btn btn-primary">Share With Users</a>
-            </div>
+            {% if not collection.is_public %}
+                <div class="col-auto">
+                    <a href="{% url 'add_users_collection' collection.pk %}" class="btn btn-primary">Share With Users</a>
+                </div>
+            {% endif %}
         {% endif %}
     </div>
 </div>
@@ -89,7 +92,7 @@
                     <strong>Description:</strong> {{ equipment.type.description }}
                 </div>
             </div>
-            {% if collection.creator == user %}
+            {% if user|can_edit:collection %}
                 <div class="col-auto ms-auto d-flex flex-column align-items-center justify-content-start">
                     <form method="POST">
                         {% csrf_token %}
