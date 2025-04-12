@@ -27,6 +27,12 @@
         position: relative;
     }
 </style>
+<div class="container my-3 ps-0">
+    <a href="{% url 'collection_list' %}" class="btn btn-outline-secondary">
+        ← Back to Collections List
+    </a>
+</div>
+
 <h2>{{ collection.name }}</h2>
 {{ collection.description }}
 

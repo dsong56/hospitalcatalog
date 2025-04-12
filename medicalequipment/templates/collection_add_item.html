@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 {% load widget_tweaks %}
+<div class="container my-3">
+    <a href="{% url 'detail_collection' collection.pk %}" class="btn btn-outline-secondary">
+        ← Back to Collection
+    </a>
+</div>
+
 <form method="POST" class="container">
     {% csrf_token %}
     {{ add_item_form.non_field_errors }}

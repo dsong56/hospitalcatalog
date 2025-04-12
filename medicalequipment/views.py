@@ -35,7 +35,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.http import HttpResponseNotFound
 from .models import EquipmentUsageRequest
 from functools import wraps
-
+from django.db.models import Q
 
 
 
@@ -332,6 +332,13 @@ class EquipmentListView(generic.ListView):
         
         if clean_id:
             queryset = queryset.filter(clean_id=clean_id)
+
+        # Filter out private collections
+        user = self.request.user
+        if not user.is_authenticated or not user.groups.filter(name="Librarian").exists():
+            is_public = Q(collection__isnull=True)
+            shared_with = Q(collection__shared_users__id__in=[user.id])
+            queryset = queryset.filter(is_public | shared_with)
 
         # Sorting
         sortby = self.request.GET.get('sortby', None)
