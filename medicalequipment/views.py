@@ -1,5 +1,6 @@
 from django.shortcuts import redirect, render, HttpResponseRedirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.utils.decorators import method_decorator
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import Group
 from django.urls import reverse, reverse_lazy
@@ -466,54 +467,84 @@ def delete_collection(request, pk):
         return redirect('collection_list')
     return render(request, 'confirm_delete.html', {'collection': collection})
 
-@login_required
-def collection_list(request):
-    collections = Collection.objects.all()
-    return render(request, 'collection_list.html', {'collections': collections})
+@method_decorator(login_required, name='dispatch')
+class CollectionListView(generic.ListView):
+    model = Collection
+    template_name = 'collection_list.html'
+    context_object_name = 'collections'
 
-@login_required
-def collection_items(request, pk):
-    collection = get_object_or_404(Collection, pk=pk)
-    if request.method == 'POST' and 'delete_item' in request.POST:
+    def get_queryset(self):
+        queryset = Collection.objects.all()
+        search_query = self.request.GET.get('search', None)
+        if search_query:
+            queryset = queryset.filter(name__icontains=search_query)
+        return queryset
+
+
+@method_decorator(login_required, name='dispatch')
+class CollectionDetailView(generic.DetailView):
+    model = Collection
+    template_name = 'collection_detail.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        queryset = self.get_object().items.all()
+        search_query = self.request.GET.get('search', None)
+        if search_query:
+            queryset = queryset.filter(type__name__icontains=search_query)
+        context['items'] = queryset
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        pk = kwargs.get('pk')
+        collection = self.get_object()
         item_pk = request.POST['delete_item']
         item = collection.items.get(id=item_pk)
-        collection.items.remove(item)
-        # this causes some problems with the back button; possibly use HttpResponseRedirect instead 
-        return redirect('items_collection', pk=pk)
-        
-    if request.method == 'POST' and 'add_item_form' in request.POST:
+        collection.items.remove(item) 
+        return redirect('detail_collection', pk=pk)
+            
+
+@login_required
+def collection_add_item(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+    if collection.creator != request.user:
+        # maybe replace theses with 404?
+        return render(request, 'fail.html')
+    if request.method == 'POST':
         add_item_form = AddEquipmentToCollectionForm(request.POST, collection=collection, prefix='add')
         if add_item_form.is_valid():
             add_item_form.save()
-            return redirect('items_collection', pk=pk)
+            return redirect('detail_collection', pk=pk)
     else:
         add_item_form = AddEquipmentToCollectionForm(collection=collection, prefix='add')
 
-    return render(request, 'collections_items.html', {
+    return render(request, 'collection_add_item.html', {
         'add_item_form': add_item_form,
         'collection': collection
     })
 
 @login_required
-def collection_users(request, pk):
+def collection_add_users(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
+    if collection.creator != request.user:
+        return render(request, 'fail.html')
     if request.method == 'POST' and 'delete_user' in request.POST:
         user_pk = request.POST['delete_user']
         logger.warning(collection.shared_users.all())
         user = collection.shared_users.get(id=user_pk)
         collection.shared_users.remove(user)
         # this causes some problems with the back button; possibly use HttpResponseRedirect instead 
-        return redirect('users_collection', pk=pk)
+        return redirect('add_users_collection', pk=pk)
         
     if request.method == 'POST' and 'add_user_form' in request.POST:
         add_user_form = AddUserToCollectionForm(request.POST, collection=collection, prefix='add')
         if add_user_form.is_valid():
             add_user_form.save()
-            return redirect('users_collection', pk=pk)
+            return redirect('add_users_collection', pk=pk)
     else:
         add_user_form = AddUserToCollectionForm(collection=collection, prefix='add')
 
-    return render(request, 'collections_users.html', {
+    return render(request, 'collection_add_users.html', {
         'add_user_form': add_user_form,
         'collection': collection
     })

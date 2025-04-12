@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
+{% load widget_tweaks %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <style>
     .div-h-150 {
         height: 150px;
@@ -22,13 +24,34 @@
         z-index: 1;
     }
 </style>
-<form method="POST">
-    {% csrf_token %}
-    {{ add_item_form.as_p }}
-    <button class="btn btn-success" type="submit" name="add_item_form">Add Item</button> 
-</form>
+<h2>{{ collection.name }}</h2>
+{{ collection.description }}
+
+<hr>
+<div class="container">
+    <div class="row mb-3">
+        <div class="col-6 me-auto">
+            <form method="get">
+                <div class="input-group">
+                    <input type="text" name="search" placeholder="Search collections..." value="{{ request.GET.search }}" class="form-control">
+                    <button type="submit" class="btn btn-primary input-group-append d-flex align-items-center justify-content-center">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% if collection.creator == user %}
+            <div class="col-auto">
+                <a href="{% url 'add_item_collection' collection.pk %}" class="btn btn-primary">Add Item</a>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'add_users_collection' collection.pk %}" class="btn btn-primary">Share With Users</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
 <ul class="p-0 my-3 list-unstyled">
-    {% for equipment in collection.items.all %}
+    {% for equipment in items %}
         <li class="row my-2 p-2 rounded position-relative">
             <div class="col-auto me-3 div-h-150">
                 <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im-h-150">

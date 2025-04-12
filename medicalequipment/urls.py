@@ -25,7 +25,7 @@ from .views import (medicalequipment, success, fail,
                     EquipmentListView, equipment_create,
                     DepartmentCreateView, TypeCreateView, delete_usage,
                     LocationCreateView, EquipmentDetailView, UsageHistory,
-                    search_equipment_by_qr, UploadPfp)
+                    search_equipment_by_qr, UploadPfp, CollectionListView)
 
 
 urlpatterns = [
@@ -44,7 +44,7 @@ urlpatterns = [
     path('department/new/', DepartmentCreateView.as_view(), name='department_create'),
     path('type/new/', TypeCreateView.as_view(), name='type_create'),
     path('location/new/', LocationCreateView.as_view(), name='location_create'),
-    path('collections/', views.collection_list, name='collection_list'),
+    path('collections/', CollectionListView.as_view(), name='collection_list'),
     path('collections/create/', views.create_collection, name='create_collection'),
     path('collections/<int:pk>/edit/', views.edit_collection, name='edit_collection'),
     path('collections/<int:pk>/delete/', views.delete_collection, name='delete_collection'),
@@ -54,8 +54,9 @@ urlpatterns = [
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
     path('equipment/<int:equipment_id>/update_status/', views.update_equipment_status, name='update_equipment_status'),
     path('usage/delete/<int:usage_id>/', views.delete_usage, name='delete_usage'),
-    path('collections/<int:pk>/items/', views.collection_items, name='items_collection'),
-    path('collections/<int:pk>/users/', views.collection_users, name='users_collection'),
+    path('collections/<int:pk>/', views.CollectionDetailView.as_view(), name='detail_collection'),
+    path('collections/<int:pk>/items/', views.collection_add_item, name='add_item_collection'),
+    path('collections/<int:pk>/users/', views.collection_add_users, name='add_users_collection'),
     path('profile/', views.profile_page, name='profile_page'),
     path('update-profile/', views.update_profile, name='update_profile'),
     path('request-usage/', views.request_usage, name='request_usage'),

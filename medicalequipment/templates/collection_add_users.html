@@ -1,23 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
-{% if not collection.is_public and collection.creator == user %}
-    <form method="POST">
-        {% csrf_token %}
-        {{ add_user_form.as_p }}
+{% load widget_tweaks %}
+{% if collection.creator == user %}
+  <form method="POST">
+    {% csrf_token %}
+    <div class="row align-items-end">
+      <div class="col-6 me-auto">
+        {{ add_user_form.user.errors }}
+        {{ add_user_form.user.label_tag }} {{ add_user_form.user|add_class:"form-select" }}
+      </div>
+      <div class="col-auto">
         <button class="btn btn-success" type="submit" name="add_user_form">Add User</button> 
-    </form>
+      </div>
+    </div>
+  </form>
 {% endif %}
+
+<hr>
+
+<h2>Shared Users</h2>
 <div class="container mt-4">
     <ul class="list-group">
       {% for added_user in collection.shared_users.all %}
         <li class="list-group-item d-flex justify-content-between align-items-center">
-          <div>
-            <strong>{{ added_user.username }}</strong>
-          </div>
+          {{ added_user.username }}
           {% if collection.creator == user %}
             <form method="POST">
               {% csrf_token %}
-              <button class="btn btn-primary" name="delete_user" value="{{ added_user.pk }}">Delete</button>
+              <button class="btn btn-primary" name="delete_user" value="{{ added_user.pk }}">Remove Access</button>
             </form>
           {% endif %}
         </li>
@@ -25,5 +35,5 @@
         <li class="list-group-item text-muted">No users added.</li>
       {% endfor %}
     </ul>
-  </div>
+</div>
 {% endblock %}

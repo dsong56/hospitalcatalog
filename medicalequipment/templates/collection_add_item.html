@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+{% load widget_tweaks %}
+<form method="POST" class="container">
+    {% csrf_token %}
+    {{ add_item_form.non_field_errors }}
+    <div class="row align-items-end">
+        <div class="col-6 me-auto">
+            {{ add_item_form.equipment.errors }}
+            {{ add_item_form.equipment.label_tag }} {{ add_item_form.equipment|add_class:"form-select" }}
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-success" type="submit">Add Item</button> 
+        </div>
+    </div>
+</form>
+{% endblock content %}
