@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.views import generic
 from . import forms
 from django import forms
-from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddCollectionToEquipmentForm, RemoveCollectionFromEquipmentForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
+from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection, UserProfile
 from .settings import *
 from .utils import sortby_distance, sortby_alphabetic
@@ -518,6 +518,14 @@ class CollectionListView(LoginRequiredMixin, generic.ListView):
         if search_query:
             queryset = queryset.filter(name__icontains=search_query)
         return queryset
+    
+    def post(self, request, *args, **kwargs):
+        requesting_user_id, collection_pk = request.POST['request_access'].split(',')
+        requesting_user = get_object_or_404(User, id=requesting_user_id)
+        collection = get_object_or_404(Collection, pk=collection_pk)
+        if not requesting_user in collection.shared_users.all() and not requesting_user in collection.requesting_users.all():
+            collection.requesting_users.add(requesting_user)
+        return redirect('collection_list')
 
 class CollectionDetailView(LoginRequiredMixin, UserCanAccessCollectionMixin, generic.DetailView):
     model = Collection
@@ -583,6 +591,19 @@ def collection_add_users(request, pk):
     else:
         add_user_form = AddUserToCollectionForm(collection=collection, prefix='add')
 
+    if request.method == 'POST' and 'request_approve' in request.POST:
+        user_pk = request.POST['request_approve']
+        user = User.objects.get(id=user_pk)
+        collection.shared_users.add(user)
+        collection.requesting_users.remove(user)
+        return redirect('add_users_collection', pk=pk)
+    
+    if request.method == 'POST' and 'request_deny' in request.POST:
+        user_pk = request.POST['request_deny']
+        user = User.objects.get(id=user_pk)
+        collection.requesting_users.remove(user)
+        return redirect('add_users_collection', pk=pk)
+
     return render(request, 'collection_add_users.html', {
         'add_user_form': add_user_form,
         'collection': collection
@@ -605,26 +626,13 @@ def equipment_detail(request, pk):
             review.save()
             return redirect('equipment_detail', pk=equipment.pk)
         
-        add_collections_form = AddCollectionToEquipmentForm(request.POST, equipment=equipment, prefix='add')
-        if add_collections_form.is_valid():
-            add_collections_form.save()
-            return redirect('equipment_detail', pk=equipment.pk)
-        
-        remove_collections_form = RemoveCollectionFromEquipmentForm(request.POST, equipment=equipment, prefix='remove')
-        if remove_collections_form.is_valid():
-            remove_collections_form.save()
-            return redirect('equipment_detail', pk=equipment.pk)
     else:
         form = ItemReviewForm(prefix='review')
-        add_collections_form = AddCollectionToEquipmentForm(equipment=equipment, prefix='add')
-        remove_collections_form = RemoveCollectionFromEquipmentForm(equipment=equipment, prefix='remove')
 
     return render(request, 'equipment_detail.html', {
         'equipment': equipment,
         'reviews': reviews,
         'form': form,
-        'add_collections_form': add_collections_form,
-        'remove_collections_form': remove_collections_form,
         'collections': collections,
     })
 

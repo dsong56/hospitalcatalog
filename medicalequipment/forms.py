@@ -5,6 +5,10 @@ from . import models
 from django.contrib.auth.models import User
 from django import forms
 from .models import UsageHistory, Equipment, Department, Type, Location, Collection, ItemReview, UserProfile, EquipmentUsageRequest
+from django.core.exceptions import ValidationError
+
+import logging
+logger = logging.getLogger(__name__)
 
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
@@ -91,8 +95,13 @@ class CollectionForm(forms.ModelForm):
             instance.save()
         return instance
     
+def validate_in_no_other_private_collections(equipment):
+    logger.warning(equipment.collection_set.all())
+    if equipment.collection_set.filter(is_public=False).exists():
+        raise ValidationError('This piece of equipment is already in a private collection')
+
 class AddCollectionToEquipmentForm(forms.Form):
-    collection = forms.ModelChoiceField(queryset=Collection.objects.all())
+    collection = forms.ModelChoiceField(queryset=Collection.objects.all(), validators=[validate_in_no_other_private_collections])
 
     def __init__(self, *args, **kwargs):
         self.equipment = kwargs.pop('equipment', None)
@@ -124,7 +133,7 @@ class RemoveCollectionFromEquipmentForm(forms.Form):
         return instance
     
 class AddEquipmentToCollectionForm(forms.Form):
-    equipment = forms.ModelChoiceField(queryset=Equipment.objects.all())
+    equipment = forms.ModelChoiceField(queryset=Equipment.objects.all(), validators=[validate_in_no_other_private_collections])
 
     def __init__(self, *args, **kwargs):
         self.collection = kwargs.pop('collection', None)

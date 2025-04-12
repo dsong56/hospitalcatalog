@@ -24,13 +24,35 @@
 
 <hr>
 
+<h2>User Access Requests</h2>
+<div class="container mt-4">
+    <ul class="list-group">
+      {% for requesting_user in collection.requesting_users.all %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          {{ requesting_user.username }}
+          {% if user|can_edit:collection %}
+            <form method="POST">
+              {% csrf_token %}
+              <button class="btn btn-success" name="request_approve" value="{{ requesting_user.pk }}">Approve</button>
+              <button class="btn btn-danger" name="request_deny" value="{{ requesting_user.pk }}">Deny</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">No requesting users.</li>
+      {% endfor %}
+    </ul>
+</div>
+
+<hr>
+
 <h2>Shared Users</h2>
 <div class="container mt-4">
     <ul class="list-group">
       {% for added_user in collection.shared_users.all %}
         <li class="list-group-item d-flex justify-content-between align-items-center">
           {{ added_user.username }}
-          {% if collection.creator == user %}
+          {% if user|can_edit:collection %}
             <form method="POST">
               {% csrf_token %}
               <button class="btn btn-primary" name="delete_user" value="{{ added_user.pk }}">Remove Access</button>

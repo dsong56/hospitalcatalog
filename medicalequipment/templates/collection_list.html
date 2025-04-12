@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
+{% load collections_tags %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <style>
   .div-link {
@@ -42,8 +43,10 @@
   
     <ul class="list-group">
       {% for collection in collections %}
-        <li class="list-group-item container">
-          <a class="div-link" href="{% url 'detail_collection' collection.pk %}"></a>
+        <li class="list-group-item container {% if not user|can_access:collection %}bg-light text-muted{% endif %}">
+          {% if user|can_access:collection %}
+            <a class="div-link" href="{% url 'detail_collection' collection.pk %}"></a>
+          {% endif %}
           <div class="row">
             <div class="col-auto d-flex flex-column">
               <div class="row">
@@ -61,7 +64,22 @@
               <small class="text-muted">Created by: {{ collection.creator.username }}</small>
               <div class="mt-2">Description: {{ collection.description }}</div>
             </div>
-            {% if collection.creator == user %}
+            {% if not user|can_access:collection and not user|is_requesting:collection %}
+              <div class="col-auto ms-auto d-flex flex-column align-items-center justify-content-center">
+                <form method="POST">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-primary above-div-link" name="request_access" value="{{ user.id }},{{ collection.pk }}">Request Access</button>
+                </form>
+              </div>
+            {% endif %}
+            {% if not user|can_access:collection and user|is_requesting:collection %}
+              <div class="col-auto ms-auto d-flex flex-column align-items-center justify-content-center">
+                <div class="bg-light rounded border p-2">
+                  Request Pending
+                </div>
+              </div>
+            {% endif %}
+            {% if user|can_edit:collection %}
               <div class="col-auto ms-auto d-flex justify-content-center align-items-center">
                 <a href="{% url 'edit_collection' collection.pk %}" class="btn btn-sm btn-secondary above-div-link">Edit</a>
                 <a href="{% url 'delete_collection' collection.pk %}" class="btn btn-sm btn-danger above-div-link ms-2">Delete</a>

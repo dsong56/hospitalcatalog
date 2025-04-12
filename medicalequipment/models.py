@@ -130,6 +130,7 @@ class Collection(models.Model):
     is_public = models.BooleanField(default=True) 
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
     shared_users = models.ManyToManyField(User)
+    requesting_users = models.ManyToManyField(User, related_name='requesting_user')
     items = models.ManyToManyField(Equipment)
 
     def save(self, *args, **kwargs):
