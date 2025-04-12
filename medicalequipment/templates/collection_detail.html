@@ -34,8 +34,9 @@
     </a>
 </div>
 
-<h2>{{ collection.name }}</h2>
-{{ collection.description }}
+<h2>{{ collection.name }}</h2> 
+<h5 class="text-muted mb-3">Created by: {{ collection.creator.username }}</h5>
+<div class="mb-5">Description: {{ collection.description }}</div>
 
 <hr class="mt-4">
 <div class="container mb-4">
