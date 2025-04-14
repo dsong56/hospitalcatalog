@@ -1,216 +1,140 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
     <title>Update Profile</title>
+
     <link rel="stylesheet" href="{% static 'bulma.min.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
-        
-        * {
-            box-sizing: border-box;
-            transition: all 0.3s ease;
-        }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #fafafa;
-            margin: 0;
-            padding: 0;
+            background-color: #f7f7f7;
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
         }
-        .navbar {
-            background-color: #24292e;
-        }
-        .navbar a.nav-link {
-            color: #fff !important;
-        }
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
-            color: #61dafb !important;
-        }
-        .profile-header {
-            text-align: center;
-            margin: 40px 0 30px;
-            color: #2c3e50;
-        }
-        .profile-header img {
-            border-radius: 50%;
-            margin-bottom: 20px;
-            border: 4px solid #00d1b2;
-            transition: transform 0.4s;
-        }
-        .profile-header img:hover {
-            transform: scale(1.05);
-        }
-        .form-container {
-            background-color: #fff;
-            border-radius: 12px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-            padding: 40px 30px;
-            max-width: 650px;
+
+        .container {
+            max-width: 800px;
             margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-        .form-container h2 {
-            margin-bottom: 25px;
-            color: #34495e;
+
+        .section {
+            text-align: center;
         }
-        .label {
+
+        h1 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 20px;
             font-weight: 600;
         }
-        .input:focus {
-            border-color: #00d1b2;
-            box-shadow: 0 0 5px rgba(0, 209, 178, 0.4);
+
+        .profile-image {
+            max-width: 200px;
+            border-radius: 100%;
+            border: 2px solid #ddd;
+            padding: 5px;
+            margin-bottom: 20px;
         }
-        .input:disabled {
-            background-color: #f0f0f0;
-            color: #777;
+
+        .field {
+            margin-top: 20px;
         }
-        .btn-custom {
-            background-color: #00d1b2;
-            color: white;
-            font-weight: 600;
-            border-radius: 6px;
-            padding: 12px 20px;
-            cursor: pointer;
+
+        .form-control {
+            padding: 10px;
             width: 100%;
-            transition: background-color 0.3s ease;
+            border-radius: 5px;
+            border: 1px solid #ddd;
         }
-        .btn-custom:hover {
-            background-color: #00b89c;
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4e73df;
         }
-        #scrollTopBtn {
-            display: none;
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 100;
-            background-color: #00d1b2;
-            color: white;
-            padding: 10px 15px;
-            border-radius: 50%;
-            border: none;
-            font-size: 18px;
+
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
         }
-        #scrollTopBtn:hover {
-            background-color: #00b89c;
+
+        .btn-primary:hover {
+            background-color: #3c5dc6;
+            border-color: #3c5dc6;
         }
-        #imagePreview {
-            display: block;
-            margin: 15px auto;
-            border-radius: 50%;
-            width: 120px;
-            height: 120px;
-            object-fit: cover;
-            border: 3px solid #00d1b2;
+
+        .notification {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
         }
-        .dark-mode {
-            background-color: #1e1e1e;
-            color: #f0f0f0;
-        }
-        .dark-mode .form-container {
-            background-color: #2c2c2c;
-        }
-        .dark-mode .input,
-        .dark-mode .btn-custom {
-            background-color: #444;
-            color: #fff;
-            border: none;
-        }
-        .dark-mode .btn-custom:hover {
-            background-color: #555;
-        }
-        .toggle-switch {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 999;
-        }
-        .switch {
-            display: flex;
-            align-items: center;
-        }
-        .switch input {
-            display: none;
-        }
-        .slider {
-            width: 50px;
-            height: 25px;
-            background-color: #ccc;
-            border-radius: 25px;
-            position: relative;
-            cursor: pointer;
-        }
-        .slider::before {
-            content: "";
-            width: 23px;
-            height: 23px;
-            background-color: white;
-            border-radius: 50%;
-            position: absolute;
-            left: 1px;
-            top: 1px;
-            transition: 0.4s;
-        }
-        input:checked + .slider::before {
-            transform: translateX(25px);
-            background-color: #00d1b2;
-        }
-        input:checked + .slider {
-            background-color: #00b89c;
-        }
-        @media screen and (max-width: 768px) {
-            .form-container {
-                margin: 20px;
-                padding: 25px;
-            }
-            .toggle-switch {
-                top: 10px;
-                right: 10px;
-            }
-        }
-        .form-container {
-            animation: fadeIn 1s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
         }
     </style>
 </head>
 <body>
-    <div class="toggle-switch">
-        <label class="switch">
-            <input type="checkbox" id="darkModeToggle">
-            <span class="slider"></span>
-        </label>
-    </div>
-
-    <nav class="navbar">
-        <div class="container">
-            <div class="navbar-brand">Medical Equipment</div>
-            <div class="navbar-menu">
-                <div class="navbar-start">
-                    <a class="navbar-item" href="{% url 'equipment_list' %}">Search Equipment</a>
-                    <a class="navbar-item" href="{% url 'equipment_create' %}">Add New Equipment</a>
-                </div>
-                <div class="navbar-end">
-                    <a class="navbar-item" href="{% url 'account_logout' %}">Logout</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
     <div class="container">
-        <div class="profile-header">
-            <h1 class="is-size-
-::contentReference[oaicite:0]{index=0}
- 
+        {% load general_tags %}
+        {% if user|is_librarian %}
+        <div class="mt-3">
+            <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+        {% else %}
+        <div class="mt-3">
+            <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <h1>Update Your Profile</h1>
+
+            <div>
+                <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image">
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" value="{{ user_profile.user.username }}" class="form-control" disabled>
+                </div>
+
+                <div class="field">
+                    <label class="form-label mt-3">Email</label>
+                    <input type="email" name="email" value="{{ user_profile.user.email }}" class="form-control" required>
+                </div>
+
+                <div class="field">
+                    <label class="form-label mt-3">Profile Picture</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+
+                <div class="field mt-4">
+                    <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
