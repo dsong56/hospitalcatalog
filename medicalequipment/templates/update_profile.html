@@ -1,88 +1,61 @@
 {% load static %}
+{% load general_tags %}
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Update Profile</title>
-
-    <link rel="stylesheet" href="{% static 'bulma.min.css' %}">
+    <link rel="icon" href="{% static 'images/favicon.png' %}">
+    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <style>
         body {
-            background-color: #f7f7f7;
-            font-family: 'Arial', sans-serif;
+            background: #f7f7f7;
+            font-family: Arial, sans-serif;
             padding: 20px;
         }
-
         .container {
             max-width: 800px;
-            margin: 0 auto;
-            background-color: #fff;
+            margin: auto;
+            background: #fff;
             padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
-
-        .section {
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 2rem;
-            color: #333;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-
         .profile-image {
             max-width: 200px;
-            border-radius: 100%;
+            border-radius: 50%;
             border: 2px solid #ddd;
             padding: 5px;
             margin-bottom: 20px;
         }
-
-        .field {
+        .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: #4e73df;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #3c5dc6;
+        }
+        .notification, .success-message {
+            padding: 10px;
+            border-radius: 5px;
             margin-top: 20px;
         }
-
-        .form-control {
-            padding: 10px;
-            width: 100%;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: #4e73df;
-        }
-
-        .btn-primary {
-            background-color: #4e73df;
-            border-color: #4e73df;
-        }
-
-        .btn-primary:hover {
-            background-color: #3c5dc6;
-            border-color: #3c5dc6;
-        }
-
         .notification {
-            background-color: #f8d7da;
+            background: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
-            padding: 10px;
-            border-radius: 5px;
-            margin-top: 20px;
         }
-
         .success-message {
-            background-color: #d4edda;
+            background: #d4edda;
             color: #155724;
             border: 1px solid #c3e6cb;
         }
@@ -90,51 +63,37 @@
 </head>
 <body>
     <div class="container">
-        {% load general_tags %}
-        {% if user|is_librarian %}
-        <div class="mt-3">
-            <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+        <div class="mb-3">
+            <a href="{% url user|is_librarian|yesno:'librarian_dashboard,patron_dashboard' %}" class="btn btn-outline-secondary">
                 ← Back to Dashboard
             </a>
         </div>
-        {% else %}
-        <div class="mt-3">
-            <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
-                ← Back to Dashboard
-            </a>
+
+        <div class="text-center">
+            <h1 class="mb-4">Update Your Profile</h1>
+            <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image">
         </div>
-        {% endif %}
 
-        <div class="section">
-            <h1>Update Your Profile</h1>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
 
-            <div>
-                <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" value="{{ user_profile.user.username }}" class="form-control" disabled>
             </div>
 
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" value="{{ user_profile.user.email }}" class="form-control" required>
+            </div>
 
-                <div class="field">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="username" value="{{ user_profile.user.username }}" class="form-control" disabled>
-                </div>
+            <div class="mb-4">
+                <label class="form-label">Profile Picture</label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+            </div>
 
-                <div class="field">
-                    <label class="form-label mt-3">Email</label>
-                    <input type="email" name="email" value="{{ user_profile.user.email }}" class="form-control" required>
-                </div>
-
-                <div class="field">
-                    <label class="form-label mt-3">Profile Picture</label>
-                    <input type="file" name="image" class="form-control" accept="image/*">
-                </div>
-
-                <div class="field mt-4">
-                    <button type="submit" class="btn btn-primary w-100">Update Profile</button>
-                </div>
-            </form>
-        </div>
+            <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+        </form>
     </div>
 </body>
 </html>
