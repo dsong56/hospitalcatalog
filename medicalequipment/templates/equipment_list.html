@@ -2,11 +2,19 @@
 
 {% block content %}
 
-<div class="container mt-3 mb-4">
-    <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
-        ← Back to Dashboard
-    </a>
+{% if "Patron" in user.groups %}
+<div class="container ps-0 mb-3">
+  <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+      ← Back to Dashboard
+  </a>
 </div>
+{% else %}
+<div class="container ps-0 mb-3">
+  <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+      ← Back to Dashboard
+  </a>
+</div>
+{% endif %}
 
 <style>
     .div-h-150 {
