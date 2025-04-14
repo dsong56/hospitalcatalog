@@ -50,6 +50,7 @@ urlpatterns = [
     path('collections/<int:pk>/edit/', views.edit_collection, name='edit_collection'),
     path('collections/<int:pk>/delete/', views.delete_collection, name='delete_collection'),
     path('<int:pk>/', views.equipment_detail, name="equipment_detail"), 
+    path('guest/equipment/<int:pk>/', views.guest_equipment_detail, name='guest_equipment_detail'),
     path('scanqr/', search_equipment_by_qr, name="search_equipment_by_qr"),
     path("upload/", UploadPfp, name="upload"),
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),

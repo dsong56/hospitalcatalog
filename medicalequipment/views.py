@@ -650,6 +650,18 @@ def equipment_detail(request, pk):
         'collections': collections,
     })
 
+@csrf_protect
+def guest_equipment_detail(request, pk):
+    equipment = get_object_or_404(Equipment, pk=pk)
+    
+    # Only show public collections this equipment is part of
+    collections = equipment.collections.filter(is_public=True)
+
+    return render(request, 'medicalequipment/guest_equipment_detail.html', {
+        'equipment': equipment,
+        'collections': collections,
+    })
+
 @login_required
 def update_equipment_status(request, equipment_id):
     equipment = get_object_or_404(Equipment, id=equipment_id)

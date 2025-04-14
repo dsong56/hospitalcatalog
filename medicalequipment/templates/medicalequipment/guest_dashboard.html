@@ -19,7 +19,7 @@
                             <h5 class="card-title">{{ item.type.name }}</h5>
                             <p class="card-text">Location: {{ item.location.name }}</p>
                             <p class="card-text">Department: {{ item.department.name }}</p>
-                            <a href="{% url 'equipment_detail' item.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                            <a href="{% url 'guest_equipment_detail' item.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
                         </div>
                     </div>
                 </div>
