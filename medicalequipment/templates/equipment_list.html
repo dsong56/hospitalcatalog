@@ -2,7 +2,8 @@
 
 {% block content %}
 
-{% if "librarian" in user.groups %}
+{% load general_tags %}
+{% if user|is_librarian %}
 <div class="container ps-0 mb-3">
   <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
       ← Back to Dashboard

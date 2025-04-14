@@ -328,6 +328,7 @@ class EquipmentListView(generic.ListView):
 
     def get_queryset(self):
         # Filtering
+        logger.warning(self.request.user.groups.all())
         queryset = Equipment.objects.all()
         department_id = self.request.GET.get('department', None)
         search_query = self.request.GET.get('search', None)

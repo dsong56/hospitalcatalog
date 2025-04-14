@@ -3,7 +3,8 @@
 {% block title %}Request Equipment Usage{% endblock %}
 
 {% block content %}
-{% if "librarian" in user.groups %}
+{% load general_tags %}
+{% if user|is_librarian %}
 <div class="container mt-3">
   <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
       ← Back to Dashboard

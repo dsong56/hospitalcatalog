@@ -20,7 +20,8 @@
 </style>
 
 <!-- Strictly speaking, don't need this since only librarians will ever visit this page, but why not -->
-{% if "librarian" in user.groups %}
+{% load general_tags %}
+{% if user|is_librarian %}
 <div class="container ps-0 my-3">
 <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
     ← Back to Dashboard
