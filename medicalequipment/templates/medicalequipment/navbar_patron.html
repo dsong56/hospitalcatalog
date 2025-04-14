@@ -1,3 +1,5 @@
+{% load general_tags %}
+
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
       <a class="navbar-brand" href="{% url 'patron_dashboard' %}">Medical Equipment</a>
@@ -21,7 +23,7 @@
               <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown"
                       aria-expanded="false">
-                      <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="rounded-circle" width="30" height="30">
+                      <img src="{{ user|get_user_profile_attr:"image" }}" alt="Profile Picture" class="rounded-circle me-1" width="30" height="30">
                       {{ user.username }}
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">

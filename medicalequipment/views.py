@@ -349,8 +349,8 @@ class EquipmentListView(generic.ListView):
         # Filter out private collections
         user = self.request.user
         if not user.is_authenticated or not user.groups.filter(name="Librarian").exists():
-            is_public = Q(collection__isnull=True)
-            shared_with = Q(collection__shared_users__id__in=[user.id])
+            is_public = Q(collections__isnull=True)
+            shared_with = Q(collections__shared_users__id__in=[user.id])
             queryset = queryset.filter(is_public | shared_with)
 
         # Sorting

@@ -1,6 +1,6 @@
 from django.template.defaulttags import register
 from django.contrib.auth.models import User
-from ..models import Collection
+from ..models import Collection, UserProfile
 from ..views import can_user_access_collection, can_user_edit_collection
 
 import logging
@@ -17,3 +17,4 @@ def can_access(user, collection):
 @register.filter(collection=None)
 def is_requesting(user, collection):
     return collection.requesting_users.filter(id=user.id).exists()
+

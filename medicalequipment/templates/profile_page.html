@@ -80,15 +80,15 @@
 </head>
 <body>
     <div class="container">
-        {% if "Patron" in user.groups %}
+        {% if "librarian" in user.groups %}
         <div class="mt-3">
-            <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+            <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
                 ← Back to Dashboard
             </a>
         </div>
         {% else %}
         <div class="mt-3">
-            <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+            <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
                 ← Back to Dashboard
             </a>
         </div>
@@ -97,7 +97,7 @@
             <h1>User Profile</h1>
 
             <div>
-                <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image">
+                <img src="{{ user_profile.image }}" alt="Profile Picture" class="profile-image">
             </div>
 
             <a href="{% url 'upload' %}" class="btn btn-primary">Upload Profile Picture</a>
@@ -106,8 +106,8 @@
             <div class="section mt-5">
                 <h2 class="is-size-3">Your Profile Information</h2>
                 <hr>
-                <p><strong>Name:</strong> {{ user_profile.name }}</p>
-                <p><strong>Email:</strong> {{ user_profile.email }}</p>
+                <p><strong>Name:</strong> {{ user_profile.user.first_name }} {{ user_profile.user.last_name }}</p>
+                <p><strong>Email:</strong> {{ user_profile.user.email }}</p>
             </div>
         </div>
     </div>

@@ -18,15 +18,15 @@
   }
 </style>
 
-{% if "Patron" in user.groups %}
+{% if "librarian" in user.groups %}
 <div class="container mt-3">
-  <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+  <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
       ← Back to Dashboard
   </a>
 </div>
 {% else %}
 <div class="container mt-3">
-  <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+  <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
       ← Back to Dashboard
   </a>
 </div>
