@@ -39,9 +39,6 @@
                     </button>
                 </div>
             </div>
-            <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
-                Request Usage
-            </a>
         </div>
         <div class="mt-2">
             <!-- ✅ Only librarians see the form to change clean status -->
@@ -65,6 +62,10 @@
                         <input type="checkbox" name="clean_status" id="clean_status" {% if equipment.clean_status %}checked{% endif %}>
                         <button type="submit">Update</button>
                     </form> -->
+                {% else %}
+                    <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
+                        Request Usage
+                    </a>
                 {% endif %}
             {% endfor %}
             {% endif %}
