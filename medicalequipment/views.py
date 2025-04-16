@@ -172,20 +172,20 @@ def request_usage(request):
 
 
 
-@login_required
-@user_passes_test(is_patron)
-def add_usage(request):
-    if request.method == 'POST':
-        form = EquipmentUsageRequestForm(request.POST)
-        if form.is_valid():
-            usage = form.save(commit=False)
-            usage.user = request.user
-            usage.status = EquipmentUsageRequest.PENDING
-            usage.save()
-            return redirect('view_usage')
-    else:
-        form = EquipmentUsageRequestForm()
-    return render(request, 'add_usage.html', {'form': form})
+# @login_required
+# @user_passes_test(is_patron)
+# def add_usage(request):
+#     if request.method == 'POST':
+#         form = EquipmentUsageRequestForm(request.POST)
+#         if form.is_valid():
+#             usage = form.save(commit=False)
+#             usage.user = request.user
+#             usage.status = EquipmentUsageRequest.PENDING
+#             usage.save()
+#             return redirect('view_usage')
+#     else:
+#         form = EquipmentUsageRequestForm()
+#     return render(request, 'add_usage.html', {'form': form})
 
 
 def get_unique_filename(s3_client, bucket_name, filename):

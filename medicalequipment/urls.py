@@ -63,7 +63,6 @@ urlpatterns = [
     path('update-profile/', views.update_profile, name='update_profile'),
     path('request-usage/', views.request_usage, name='request_usage'),
    # path('review-usage-requests/', views.review_usage_requests, name='review_usage_requests'),
-    path('add-usage/', views.add_usage, name='add_usage'),
     path('approve-request/<int:request_id>/', views.approve_request, name='approve_request'),
     path('reject-request/<int:request_id>/', views.reject_request, name='reject_request'),
 ]
