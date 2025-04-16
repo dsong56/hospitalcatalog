@@ -21,7 +21,7 @@
 <div class="row">
     <div class="col-4 d-flex flex-column justify-content-center align-items-center">
         <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im_fit">
-        <div class="mt-3 position-relative">
+        <div class="d-flex gap-2 mt-3">
             <button id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center">
                 Generate QR Code?
                 <i class="material-icons ms-1">qr_code</i>
@@ -62,6 +62,10 @@
                         <input type="checkbox" name="clean_status" id="clean_status" {% if equipment.clean_status %}checked{% endif %}>
                         <button type="submit">Update</button>
                     </form> -->
+                {% else %}
+                    <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
+                        Request Usage
+                    </a>
                 {% endif %}
             {% endfor %}
             {% endif %}

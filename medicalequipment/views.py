@@ -162,25 +162,30 @@ def request_usage(request):
             usage_request.save()
             return redirect('view_usage')
     else:
-        form = EquipmentUsageRequestForm()
+        equipment_id = request.GET.get('equipment_id')
+        if equipment_id:
+            form = EquipmentUsageRequestForm(initial={'equipment': equipment_id})
+        else:
+            form = EquipmentUsageRequestForm()
+    
     return render(request, 'request_usage.html', {'form': form})
 
 
 
-@login_required
-@user_passes_test(is_patron)
-def add_usage(request):
-    if request.method == 'POST':
-        form = EquipmentUsageRequestForm(request.POST)
-        if form.is_valid():
-            usage = form.save(commit=False)
-            usage.user = request.user
-            usage.status = EquipmentUsageRequest.PENDING
-            usage.save()
-            return redirect('view_usage')
-    else:
-        form = EquipmentUsageRequestForm()
-    return render(request, 'add_usage.html', {'form': form})
+# @login_required
+# @user_passes_test(is_patron)
+# def add_usage(request):
+#     if request.method == 'POST':
+#         form = EquipmentUsageRequestForm(request.POST)
+#         if form.is_valid():
+#             usage = form.save(commit=False)
+#             usage.user = request.user
+#             usage.status = EquipmentUsageRequest.PENDING
+#             usage.save()
+#             return redirect('view_usage')
+#     else:
+#         form = EquipmentUsageRequestForm()
+#     return render(request, 'add_usage.html', {'form': form})
 
 
 def get_unique_filename(s3_client, bucket_name, filename):
@@ -647,6 +652,18 @@ def equipment_detail(request, pk):
         'equipment': equipment,
         'reviews': reviews,
         'form': form,
+        'collections': collections,
+    })
+
+@csrf_protect
+def guest_equipment_detail(request, pk):
+    equipment = get_object_or_404(Equipment, pk=pk)
+    
+    # Only show public collections this equipment is part of
+    collections = equipment.collections.filter(is_public=True)
+
+    return render(request, 'medicalequipment/guest_equipment_detail.html', {
+        'equipment': equipment,
         'collections': collections,
     })
 

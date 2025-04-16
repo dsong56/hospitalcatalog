@@ -104,8 +104,8 @@ class CollectionForm(forms.ModelForm):
 
     
 def validate_in_no_other_private_collections(equipment):
-    logger.warning(equipment.collection_set.all())
-    if equipment.collection_set.filter(is_public=False).exists():
+    logger.warning(equipment.collections.all())
+    if equipment.collections.filter(is_public=False).exists():
         raise ValidationError('This piece of equipment is already in a private collection')
 
 class AddCollectionToEquipmentForm(forms.Form):
