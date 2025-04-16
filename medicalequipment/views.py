@@ -162,7 +162,12 @@ def request_usage(request):
             usage_request.save()
             return redirect('view_usage')
     else:
-        form = EquipmentUsageRequestForm()
+        equipment_id = request.GET.get('equipment_id')
+        if equipment_id:
+            form = EquipmentUsageRequestForm(initial={'equipment': equipment_id})
+        else:
+            form = EquipmentUsageRequestForm()
+    
     return render(request, 'request_usage.html', {'form': form})
 
 
