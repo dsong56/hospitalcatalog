@@ -132,7 +132,7 @@ class Collection(models.Model):
     items = models.ManyToManyField(Equipment, related_name='collections', blank=True)
 
     def save(self, *args, **kwargs):
-        if hasattr(self.creator, 'userprofile') and self.creator.userprofile.role == 'patron':
+        if hasattr(self.creator, 'userprofile') and not self.user.groups.filter(name="Librarian").exists():
             self.is_public = True
         super().save(*args, **kwargs)
 

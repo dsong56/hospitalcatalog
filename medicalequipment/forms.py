@@ -95,6 +95,14 @@ class CollectionForm(forms.ModelForm):
             instance.save()
         return instance
     
+    def clean_is_public(self):
+        is_public = self.cleaned_data['is_public']
+        is_librarian = self.user and self.user.groups.filter(name="Librarian").exists()
+        if not is_librarian and not is_public:
+            raise ValidationError('Patrons are not allowed to create private collections')
+        return is_public
+
+    
 def validate_in_no_other_private_collections(equipment):
     logger.warning(equipment.collection_set.all())
     if equipment.collection_set.filter(is_public=False).exists():

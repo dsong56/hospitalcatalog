@@ -1,11 +1,28 @@
 {% extends 'base.html' %}
 
 {% block content %}
+
+{% load widget_tweaks %}
+{% load general_tags %}
+
   <div class="container mt-4">
     <h2>{% if form.instance.pk %}Edit{% else %}Create{% endif %} Collection</h2>
     <form method="post">
       {% csrf_token %}
-      {{ form.as_p }}
+      <div class="form-group my-3">
+        {{ form.name.errors }}
+        {{ form.name.label_tag }} {{ form.name|add_class:"form-control" }}
+      </div>
+      <div class="form-group mb-3">
+        {{ form.description.errors }}
+        {{ form.description.label_tag }} {{ form.description|add_class:"form-control" }}
+      </div>
+      {% if user|is_librarian %}
+        <div class="form-group mb-3">
+          {{ form.is_public.errors }}
+          {{ form.is_public.label_tag }} {{ form.is_public|add_class:"form-check-input" }}
+        </div>
+      {% endif %}
       <button type="submit" class="btn btn-primary">Save Collection</button>
     </form>
   </div>
