@@ -76,33 +76,6 @@
     </style>
 </head>
 
-<script>
-    document.querySelector('.file-input').addEventListener('change', function () {
-      const file = this.files[0];
-      const section = document.querySelector('.section');
-      const previewContainer = document.getElementById('preview-container');
-  
-      if (file) {
-        const existingMsg = document.getElementById('upload-confirmation');
-        if (existingMsg) existingMsg.remove();
-        previewContainer.innerHTML = '';
-  
-        const message = document.createElement('p');
-        message.textContent = `✅ You have successfully uploaded "${file.name}"`;
-        message.classList.add('mt-3', 'text-success', 'fw-bold');
-        message.id = 'upload-confirmation';
-        section.appendChild(message);
-  
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(file);
-        img.classList.add('img-fluid', 'mt-2', 'rounded');
-        img.style.maxHeight = '300px';
-        previewContainer.appendChild(img);
-      }
-    });
-  </script>
-  
-
 <body>
     <div class="container">
         <div class="mb-3">
@@ -144,8 +117,45 @@
                     <img src="{{ image_url }}" alt="Uploaded Image">
                 </div>
             {% endif %}
-            <div id="preview-container" class="mt-4"></div>
-        </div>
+        <div id="preview-container" class="mt-4"></div>
+</div>
     </div>
+
+<script>
+  const fileInput = document.querySelector('.file-input');
+
+  if (fileInput) {
+    console.log("✅ File input found");
+
+    fileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      const section = document.querySelector('.section');
+      const previewContainer = document.getElementById('preview-container');
+
+      if (file) {
+        console.log("📸 File selected:", file.name);
+
+        const existingMsg = document.getElementById('upload-confirmation');
+        if (existingMsg) existingMsg.remove();
+        if (previewContainer) previewContainer.innerHTML = '';
+
+        const message = document.createElement('p');
+        message.textContent = `✅ You have successfully uploaded "${file.name}"`;
+        message.classList.add('mt-3', 'text-success', 'fw-bold');
+        message.id = 'upload-confirmation';
+        section.appendChild(message);
+
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.classList.add('img-fluid', 'mt-2', 'rounded');
+        img.style.maxHeight = '300px';
+        previewContainer.appendChild(img);
+      }
+    });
+  } else {
+    console.log("❌ File input NOT found");
+  }
+</script>
+
 </body>
 </html>
