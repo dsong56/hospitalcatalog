@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% load widget_tweaks %}
+{% load general_tags %}
 
 {% block content %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
@@ -18,56 +19,60 @@
         left: 22vh;
     }
 </style>
+
+<div class="modal fade" role="dialog" id="qrModal" tabindex="-1">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Generate QR Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body d-flex justify-content-center align-items-center">
+                <div id="qrcode"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="print_btn" class="col-auto btn btn-primary me-1 d-flex align-items-center justify-content-center">
+                    Print
+                    <i class="material-icons ms-1">print</i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-4 d-flex flex-column justify-content-center align-items-center">
         <img src="{{ equipment.image }}" alt="Equipment Picture" class="shadow-sm im_fit">
         <div class="d-flex gap-2 mt-3">
-            <button id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center">
-                Generate QR Code?
+            <button type="button" id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#qrModal">
+                Generate QR Code
                 <i class="material-icons ms-1">qr_code</i>
             </button>
-            <div id="qrcontainer" style="visibility:hidden; z-index:1;" class="bg-light border border-secondary rounded shadow p-3 position-absolute">
-                <div id="qrcode"></div>
-                <div class="row mt-3 justify-content-evenly align-items-center">
-                    <button id="print_btn" class="col-auto btn btn-primary me-1 d-flex align-items-center justify-content-center">
-                        Print
-                        <i class="material-icons ms-1">print</i>
-                    </button>
-                    <button id="close_btn" class="col-auto btn btn-secondary ms-1 d-flex align-items-center justify-content-center">
-                        Close
-                        <i class="material-icons ms-1">close</i>
-                    </button>
-                </div>
-            </div>
+        </div>
+        <div class="mt-2">
+            <a class="btn btn-primary d-flex align-items-center justify-content-center" href="{% url 'equipment_edit' equipment.id %}">
+                Edit 
+                <i class="material-icons ms-1">edit</i>
+            </a>
         </div>
         <div class="mt-2">
             <!-- ✅ Only librarians see the form to change clean status -->
-            {% if user.groups.all|length > 0 %}
-            {% for group in user.groups.all %}
-                {% if group.name == "Librarian" %}
-                    {% if equipment.clean_status %}
-                        <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
-                            {% csrf_token %}
-                            <button class="btn btn-danger" type="submit" name="clean_status" value="off">Mark as Dirty</button>
-                        </form>
-                    {% else %}
-                        <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
-                            {% csrf_token %}
-                            <button class="btn btn-success" type="submit" name="clean_status" value="on">Mark as Clean</button>
-                        </form>
-                    {% endif %}
-                    <!-- <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
+            {% if user|is_librarian %}
+                {% if equipment.clean_status %}
+                    <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
                         {% csrf_token %}
-                        <label for="clean_status">Clean:</label>
-                        <input type="checkbox" name="clean_status" id="clean_status" {% if equipment.clean_status %}checked{% endif %}>
-                        <button type="submit">Update</button>
-                    </form> -->
+                        <button class="btn btn-danger" type="submit" name="clean_status" value="off">Mark as Dirty</button>
+                    </form>
                 {% else %}
-                    <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
-                        Request Usage
-                    </a>
+                    <form method="POST" action="{% url 'update_equipment_status' equipment.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-success" type="submit" name="clean_status" value="on">Mark as Clean</button>
+                    </form>
                 {% endif %}
-            {% endfor %}
+            {% else %}
+                <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
+                    Request Usage
+                </a>
             {% endif %}
         </div>
     </div>
@@ -96,10 +101,13 @@
             {{ equipment.type.description }}
         </div>
 
+        
         <div class="mt-3 text-muted">
             Collections: 
             {% for collection in collections %}
                 <a href="{% url 'detail_collection' collection.pk %}" class="link-secondary mx-1">{{ collection.name }}</a>
+            {% empty %}
+                None
             {% endfor %}
         </div>
     </div>
@@ -170,17 +178,10 @@
 
 
 <script>
-    const qrcontainer = document.getElementById("qrcontainer")
+    const qrcode_el = document.getElementById("qrcode")
     function gen_qr() {
-        if (qrcontainer.style.visibility == "hidden") {
-            qrcontainer.style.visibility = "visible"
-        } else {
-            qrcontainer.style.visibility = "hidden"
-        }
-
         // if qrcontainer already has an image (the qrcode), don't regenerate
-        if (qrcontainer.getElementsByTagName('img').length == 0) {
-            const qrcode_el = document.getElementById("qrcode")
+        if (qrcode_el.getElementsByTagName('img').length == 0) {
             const qrcode = new QRCode(qrcode_el)
             qrcode.makeCode(text)
 
@@ -193,37 +194,9 @@
         }
     }
 
-    function close_qr() {
-        qrcontainer.style.visibility = "hidden"
-    }
-
     let text = "{{ object.pk }}"
     const genQRButton = document.getElementById("gen_qr_btn")
     genQRButton.addEventListener("click", gen_qr)
-
-    const closeButton = document.getElementById("close_btn")
-    closeButton.addEventListener("click", close_qr)
-
-    
-    const addCollectionsButton = document.getElementById("add-to-collection-btn")
-    const addCollectionsContainer = document.getElementById("add-collection-container")
-    addCollectionsButton.addEventListener("click", () => {
-        if (addCollectionsContainer.style.visibility == "hidden") {
-            addCollectionsContainer.style.visibility = "visible"
-        } else {
-            addCollectionsContainer.style.visibility = "hidden"
-        }
-    })
-
-    const removeCollectionsButton = document.getElementById("remove-from-collection-btn")
-    const removeCollectionsContainer = document.getElementById("remove-collection-container")
-    removeCollectionsButton.addEventListener("click", () => {
-        if (removeCollectionsContainer.style.visibility == "hidden") {
-            removeCollectionsContainer.style.visibility = "visible"
-        } else {
-            removeCollectionsContainer.style.visibility = "hidden"
-        }
-    })
 </script>
 
 

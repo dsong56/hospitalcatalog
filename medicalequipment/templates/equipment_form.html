@@ -19,12 +19,11 @@
     }
 </style>
 
-<!-- Strictly speaking, don't need this since only librarians will ever visit this page, but why not -->
 {% load general_tags %}
-{% if user|is_librarian %}
+{% if equipment %}
 <div class="container ps-0 my-3">
-<a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
-    ← Back to Dashboard
+<a href="{% url 'equipment_detail' equipment.id %}" class="btn btn-outline-secondary">
+    ← Back to Detail
 </a>
 </div>
 {% else %}
@@ -60,14 +59,6 @@
         <div id="use-existing-type-container" class="collapse container">
             <div class="row mb-3">
                 <div class="col-6">
-                    <!-- <label for="typeInput" class="form-label">Make/Model Name</label>
-                    <select id="typeInput" class="form-select typeContainer" name="type-name">
-                        {% for type in types %}
-                            <option>
-                                {{ type.name }}
-                            </option>
-                        {% endfor %}
-                    </select> -->
                     {{ equipment_form.type.errors }}
                     {{ equipment_form.type.label_tag }} {{ equipment_form.type|add_class:"existing-type-input form-select" }}
                 </div>
@@ -191,19 +182,6 @@
         </div>
     </div>
 
-    <!-- <div class="row mb-3">
-        <div class="col-6">
-            <label for="departmentInput" class="form-label fw-bold">Department</label>
-            <input id="departmentInput" class="form-control" list="departmentOptions" name="department-name">
-            <datalist id="departmentOptions">
-                {% for department in departments %}
-                    <option>
-                        {{ department.name }}
-                    </option>
-                {% endfor %}
-            </datalist>
-        </div>
-    </div> -->
     <div class="bg-light border rounded p-2 mb-3">
         <div class="row align-items-center my-3">
             <div class="col-auto">
@@ -236,139 +214,31 @@
     <!-- Equipment Status -->
     <div class="row mb-3">
         <label class="form-label fw-bold">Equipment Status</label>
-        <!-- <div class="col-3 row justify-content-center align-items-center me-3">
-            <div class="col-6 pe-1">
-                <input type="radio" class="btn-check" value="on" checked autocomplete="off" name="clean_status" id="cleanCheck">
-                <label class="btn btn-outline-success w-100" for="cleanCheck">Clean</label>
-            </div>
-            <div class="col-6 ps-1">
-                <input type="radio" class="btn-check" value="off" autocomplete="off" name="clean_status" id="dirtyCheck">
-                <label class="btn btn-outline-danger w-100" for="dirtyCheck">Dirty</label>
-            </div>
-        </div> -->
-        {{ equipment_form.clean_status.errors }}
-        {{ equipment_form.clean_status.label_tag }} {{ equipment_form.clean_status }}
-        <!-- <div class="col-3 row justify-content-center align-items-center me-3">
-            <div class="col-6 pe-1">
-                <input type="radio" class="btn-check" value="off" checked autocomplete="off" name="is_checked_out" id="availableCheck">
-                <label class="btn btn-outline-primary w-100" for="availableCheck">Available</label>
-            </div>
-            <div class="col-6 ps-1">
-                <input type="radio" class="btn-check" value="on" autocomplete="off" name="is_checked_out" id="checkedOutCheck">
-                <label class="btn btn-outline-secondary w-100" for="checkedOutCheck">Checked Out</label>
-            </div>
-        </div> -->
-        {{ equipment_form.is_checked_out.errors }}
-        {{ equipment_form.is_checked_out.label_tag }} {{ equipment_form.is_checked_out }}
+        <div class="form-check">
+            {{ equipment_form.clean_status.errors }}
+            {{ equipment_form.clean_status.label_tag }} {{ equipment_form.clean_status|add_class:"form-check-input float-none ms-2" }}
+        </div>
+        
+        <div class="form-check">
+            {{ equipment_form.is_checked_out.errors }}
+            {{ equipment_form.is_checked_out.label_tag }} {{ equipment_form.is_checked_out|add_class:"form-check-input float-none ms-2" }}
+        </div>
     </div>
 
     <!-- Equipment Image -->
     <div class="row mb-3">
         <div class="col-6">
-            <!-- <label for="imageInput" class="form-label fw-bold">Equipment Image</label>
-            <input id="imageInput" class="form-control" type="file" name="image-file"> -->
+            <div class="fw-bold mb-2">
+                {% if equipment %} 
+                    Upload New Equipment Image
+                {% else %}
+                    Upload Equipment Image
+                {% endif %}
+            </div> 
             {{ equipment_form.file.errors }}
-            {{ equipment_form.file.label_tag }} {{ equipment_form.file }}
+            {{ equipment_form.file|add_class:"form-control ms-2" }}
         </div>
     </div>
-
-
-    <!-- <div class="field">
-        <label class="label">Type</label>
-        <div class="control">
-            <div class="select">
-                <select name="type">
-                    {% for type in types %}
-                        <option value="{{ type.id }}" {% if type.id == equipment.type.id %}selected{% endif %}>
-                            {{ type.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <div class="field">
-        <label class="label">Department</label>
-        <div class="control">
-            <div class="select">
-                <select name="department">
-                    {% for department in departments %}
-                        <option value="{{ department.id }}" {% if department.id == equipment.department.id %}selected{% endif %}>
-                            {{ department.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <div class="field">
-        <label class="label">Location</label>
-        <div class="control">
-            <div class="select">
-                <select name="location">
-                    {% for location in locations %}
-                        <option value="{{ location.id }}" {% if location.id == equipment.location.id %}selected{% endif %}>
-                            {{ location.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <div class="field">
-        <label class="label">Dropoff Location</label>
-        <div class="control">
-            <div class="select">
-                <select name="dropoff_location">
-                    {% for dropoff in locations %}
-                        <option value="{{ dropoff.id }}" {% if dropoff.id == equipment.dropoff_location.id %}selected{% endif %}>
-                            {{ dropoff.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <div class="field">
-        <label class="checkbox">
-            <input type="checkbox" name="is_checked_out" {% if equipment.is_checked_out %}checked{% endif %}>
-            Checked Out
-        </label>
-    </div>
-
-    <div class="field">
-        <label class="checkbox">
-            <input type="checkbox" name="clean_status" {% if equipment.clean_status %}checked{% endif %}>
-            Clean?
-        </label>
-    </div>
-
-    <div class="field">
-        <div class="control">
-            <div class="file">
-                <label class="file-label">
-                    <input class="file-input" type="file" name="image_file">
-                    <span class="file-cta">
-                        <span class="file-label">Choose equipment image...</span>
-                    </span>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <div class="field">
-        <div class="control">
-            <button type="submit" class="button is-primary">Save Equipment</button>
-        </div>
-    </div>
-</form>
-
-<br>
-<a href="{% url 'equipment_list' %}" class="button is-light">Cancel</a> -->
 
     <div class="my-5">
         <input type="submit" class="btn btn-primary" value="Submit">

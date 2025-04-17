@@ -456,7 +456,7 @@ def equipment_create(request):
             equipment.image = file_url
         
         equipment.save()
-        return redirect('equipment_list')  # redirect to the equipment list after successful save
+        return redirect('equipment_detail', pk=equipment.pk)  # redirect to the equipment list after successful save
     
     context = {
         'equipment_form' : EquipmentForm(prefix='equipment'),
@@ -468,6 +468,90 @@ def equipment_create(request):
         'new_or_existing_station' : 'existing',
         'new_or_existing_dropoff' : 'existing',
         'new_or_existing_department' : 'existing',
+    }
+    return render(request, 'equipment_form.html', context)
+
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
+def equipment_edit(request, equipment_id):
+    # this is mostly copied from equipment_create
+    # TODO: find a way to avoid repeating
+    equipment = get_object_or_404(Equipment, pk=equipment_id)
+    if request.method == 'POST':
+        # set up forms
+        equipment_form = EquipmentForm(request.POST, request.FILES, prefix='equipment', instance=equipment)
+        type_form = TypeForm(request.POST, prefix='type')
+        station_form = LocationForm(request.POST, prefix='station') # bit of a misnomer, station=curr_location
+        dropoff_form = LocationForm(request.POST, prefix=('dropoff'))
+        department_form = DepartmentForm(request.POST, prefix='department')
+        # get whether user wants a new or existing model
+        new_or_existing_type = request.POST['new-or-existing-type']
+        new_or_existing_station = request.POST['new-or-existing-station']
+        new_or_existing_dropoff = request.POST['new-or-existing-dropoff']
+        new_or_existing_department = request.POST['new-or-existing-department']
+        context = {
+            'equipment_form' : equipment_form,
+            'type_form' : type_form,
+            'station_form' : station_form,
+            'dropoff_form' : dropoff_form,
+            'department_form' : department_form,
+            'new_or_existing_type' : new_or_existing_type,
+            'new_or_existing_station' : new_or_existing_station,
+            'new_or_existing_dropoff' : new_or_existing_dropoff,
+            'new_or_existing_department' : new_or_existing_department,
+            'equipment': equipment,
+        }
+
+        # check if any new models are invalid
+        if ((new_or_existing_type == 'new' and not type_form.is_valid()) or
+            (new_or_existing_station == 'new' and not station_form.is_valid()) or
+            (new_or_existing_dropoff == 'new' and not dropoff_form.is_valid()) or
+            (new_or_existing_department == 'new' and not department_form.is_valid())):
+            return render(request, 'equipment_form.html', context)
+        # for every model, if it is new, save it and add it to the post_data (which will be passed into a new equipment_form)
+        post_data = request.POST.copy()
+        save_and_add_form_to_post_if_new(new_or_existing_type, type_form, post_data, 'equipment-type')
+        save_and_add_form_to_post_if_new(new_or_existing_station, station_form, post_data, 'equipment-location')
+        save_and_add_form_to_post_if_new(new_or_existing_dropoff, dropoff_form, post_data, 'equipment-dropoff_location')
+        save_and_add_form_to_post_if_new(new_or_existing_department, department_form, post_data, 'equipment-department')
+
+        # recreate equipment form with new data. the original equipment_form is still created, since having that saves user progress
+        equipment_form = EquipmentForm(post_data, request.FILES, prefix='equipment', instance=equipment)
+        context['equipment_form'] = equipment_form
+        context['new_or_existing_type'] = 'existing'
+        context['new_or_existing_station'] = 'existing'
+        context['new_or_existing_dropoff'] = 'existing'
+        context['new_or_existing_department'] = 'existing'
+        if not equipment_form.is_valid():
+            return render(request, 'equipment_form.html', context)
+        
+        equipment = equipment_form.save(commit=False)
+
+        # upload image 
+        image_file = equipment_form.cleaned_data['file']
+        if image_file:
+            filename = image_file.name
+            file_url = upload_file_to_s3(image_file, filename)
+            if not file_url:
+                equipment_form.add_error('file', 'Was not able to upload file')
+                return render(request, 'equipment_form.html', context)
+            equipment.image = file_url
+        
+        equipment.save()
+        return redirect('equipment_detail', pk=equipment.pk)  # redirect to the equipment list after successful save
+    
+    equipment_form = EquipmentForm(prefix='equipment', instance=equipment)
+    context = {
+        'equipment_form' : equipment_form,
+        'type_form' : TypeForm(prefix='type'),
+        'station_form' : LocationForm(prefix='station'),
+        'dropoff_form' : LocationForm(prefix='dropoff'),
+        'department_form' : DepartmentForm(prefix='department'),
+        'new_or_existing_type' : 'existing',
+        'new_or_existing_station' : 'existing',
+        'new_or_existing_dropoff' : 'existing',
+        'new_or_existing_department' : 'existing',
+        'equipment': equipment,
     }
     return render(request, 'equipment_form.html', context)
 

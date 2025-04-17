@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</title>
+</head> -->
+
+{% block content %}
+{% load widget_tweaks %}
+<style>
+    /* Suppresses Bootstrap making the button slightly shaded when active */
+    #cleanCheck:checked + #cleanLabel {
+        color: var(--bs-btn-color);
+        background-color : var(--bs-btn-bg);
+        border-color : var(--bs-btn-border-color);
+    }
+</style>
+
+<!-- Strictly speaking, don't need this since only librarians will ever visit this page, but why not -->
+{% load general_tags %}
+{% if user|is_librarian %}
+<div class="container ps-0 my-3">
+<a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+    ← Back to Dashboard
+</a>
+</div>
+{% else %}
+<div class="container ps-0 my-3">
+<a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+    ← Back to Dashboard
+</a>
+</div>
+{% endif %}
+
+<h1 class="title">{% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}</h1>
+<hr>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ equipment_form.non_field_errors }}
+
+    <!-- Equipment Type -->
+    <div class="bg-light border rounded p-2 mb-3">
+        <div class="row align-items-center my-3">
+            <div class="col-auto">
+                <label class="form-label fw-bold">Equipment Make/Model</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-type" value="existing" id="use-existing-type-btn" autocomplete="off" {% if new_or_existing_type == "existing" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="use-existing-type-btn">Use Existing Make/Model</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-type" value="new" id="create-new-type-btn" autocomplete="off" {% if new_or_existing_type == "new" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="create-new-type-btn">Create New Make/Model</label>
+            </div>
+        </div>
+        <div id="use-existing-type-container" class="collapse container">
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ equipment_form.type.errors }}
+                    {{ equipment_form.type.label_tag }} {{ equipment_form.type|add_class:"existing-type-input form-select" }}
+                </div>
+            </div>
+        </div>
+        <div id="create-new-type-container" class="collapse container">
+            {{ type_form.non_field_errors }}
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ type_form.name.errors }}
+                    {{ type_form.name.label_tag }} {{ type_form.name|add_class:"new-type-input form-control" }}
+                </div>
+            </div>
+    
+            <div class="row mb-3">
+                <div class="col-12">
+                    {{ type_form.description.errors }}
+                    {{ type_form.description.label_tag }} {{ type_form.description|add_class:"new-type-input form-control" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Current Station/Location -->
+    <div class="bg-light border rounded p-2 mb-3">
+        <div class="row align-items-center my-3">
+            <div class="col-auto">
+                <label class="form-label fw-bold">Current Station/Location</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-station" value="existing" id="use-existing-station-btn" autocomplete="off" {% if new_or_existing_station == "existing" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="use-existing-station-btn">Use Existing Location</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-station" value="new" id="create-new-station-btn" autocomplete="off" {% if new_or_existing_station == "new" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="create-new-station-btn">Create New Location</label>
+            </div>
+        </div>
+        <div id="use-existing-station-container" class="collapse container">
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ equipment_form.location.errors }}
+                    {{ equipment_form.location.label_tag }} {{ equipment_form.location|add_class:"existing-station-input form-select" }}
+                </div>
+            </div>
+        </div>
+        <div id="create-new-station-container" class="collapse container">
+            {{ station_form.non_field_errors }}
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ station_form.name.errors }}
+                    {{ station_form.name.label_tag }} {{ station_form.name|add_class:"new-station-input form-control" }}
+                </div>
+            </div>
+    
+            <div class="row mb-3">
+                <div class="col-2">
+                    {{ station_form.floor.errors }}
+                    {{ station_form.floor.label_tag }} {{ station_form.floor|add_class:"new-station-input form-control" }}
+                </div>
+                <div class="col-4">
+                    {{ station_form.latitude.errors }}
+                    {{ station_form.latitude.label_tag }} {{ station_form.latitude|add_class:"new-station-input form-control" }}
+                </div>
+                <div class="col-4">
+                    {{ station_form.longitude.errors }}
+                    {{ station_form.longitude.label_tag }} {{ station_form.longitude|add_class:"new-station-input form-control" }}
+                </div>
+                <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="cCurrLocBtn" type="button">Use Current Location</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dropoff Station/Location -->
+    <div class="bg-light border rounded p-2 mb-3">
+        <div class="row align-items-center my-3">
+            <div class="col-auto">
+                <label class="form-label fw-bold">Drop-off Station/Location</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-dropoff" value="existing" id="use-existing-dropoff-btn" autocomplete="off" {% if new_or_existing_dropoff == "existing" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="use-existing-dropoff-btn">Use Existing Location</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-dropoff" value="new" id="create-new-dropoff-btn" autocomplete="off" {% if new_or_existing_dropoff == "new" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="create-new-dropoff-btn">Create New Location</label>
+            </div>
+        </div>
+        <div id="use-existing-dropoff-container" class="collapse container">
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ equipment_form.dropoff_location.errors }}
+                    {{ equipment_form.dropoff_location.label_tag }} {{ equipment_form.dropoff_location|add_class:"existing-dropoff-input form-select" }}
+                </div>
+            </div>
+        </div>
+        <div id="create-new-dropoff-container" class="collapse container">
+            {{ dropoff_form.non_field_errors }}
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ dropoff_form.name.errors }}
+                    {{ dropoff_form.name.label_tag }} {{ dropoff_form.name|add_class:"new-dropoff-input form-control" }}
+                </div>
+            </div>
+    
+            <div class="row mb-3">
+                <div class="col-2">
+                    {{ dropoff_form.floor.errors }}
+                    {{ dropoff_form.floor.label_tag }} {{ dropoff_form.floor|add_class:"new-dropoff-input form-control" }}
+                </div>
+                <div class="col-4">
+                    {{ dropoff_form.latitude.errors }}
+                    {{ dropoff_form.latitude.label_tag }} {{ dropoff_form.latitude|add_class:"new-dropoff-input form-control" }}
+                </div>
+                <div class="col-4">
+                    {{ dropoff_form.longitude.errors }}
+                    {{ dropoff_form.longitude.label_tag }} {{ dropoff_form.longitude|add_class:"new-dropoff-input form-control" }}
+                </div>
+                <button class="d-inline-block btn btn-primary col-2 h-25 mt-auto" id="dCurrLocBtn" type="button">Use Current Location</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-light border rounded p-2 mb-3">
+        <div class="row align-items-center my-3">
+            <div class="col-auto">
+                <label class="form-label fw-bold">Department</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-department" value="existing" id="use-existing-department-btn" autocomplete="off" {% if new_or_existing_department == "existing" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="use-existing-department-btn">Use Existing Department</label>
+            </div>
+            <div class="col-auto">
+                <input type="radio" class="btn-check" name="new-or-existing-department" value="new" id="create-new-department-btn" autocomplete="off" {% if new_or_existing_department == "new" %} checked {% endif %}>
+                <label class="btn btn-outline-secondary" for="create-new-department-btn">Create New Department</label>
+            </div>
+        </div>
+        <div id="use-existing-department-container" class="collapse container">
+            <div class="row mb-3">
+                <div class="col-6">
+                    {{ equipment_form.department.errors }}
+                    {{ equipment_form.department.label_tag }} {{ equipment_form.department|add_class:"existing-department-input form-select" }}
+                </div>
+            </div>
+        </div>
+        <div id="create-new-department-container" class="collapse container">
+            {{ department_form.non_field_errors }}
+            {{ department_form.name.errors }}
+            {{ department_form.name.label_tag }} {{ department_form.name|add_class:"new-department-input form-control" }}
+        </div>
+    </div>
+
+    <!-- Equipment Status -->
+    <div class="row mb-3">
+        <label class="form-label fw-bold">Equipment Status</label>
+        {{ equipment_form.clean_status.errors }}
+        {{ equipment_form.clean_status.label_tag }} {{ equipment_form.clean_status }}
+
+        {{ equipment_form.is_checked_out.errors }}
+        {{ equipment_form.is_checked_out.label_tag }} {{ equipment_form.is_checked_out }}
+    </div>
+
+    <!-- Equipment Image -->
+    <div class="row mb-3">
+        <div class="col-6">
+            <!-- <label for="imageInput" class="form-label fw-bold">Equipment Image</label>
+            <input id="imageInput" class="form-control" type="file" name="image-file"> -->
+            {{ equipment_form.file.errors }}
+            {{ equipment_form.file.label_tag }} {{ equipment_form.file }}
+        </div>
+    </div>
+
+    <div class="my-5">
+        <input type="submit" class="btn btn-primary" value="Submit">
+        <a href="{% url 'librarian_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+    // in below, setting const type_options = {{ types_serial|safe }} also works but VSCode gives a warning
+    // const type_options = JSON.parse('{{ types_serial|safe }}')
+    // const location_options = JSON.parse('{{ locations_serial|safe }}')
+    
+
+    // this function is configuration by convention and makes it so that the use existing/create new buttons hide/show different options
+    function add_create_new_event_listener(subject_name) {
+        const use_existing_btn = document.getElementById('use-existing-' + subject_name + '-btn')
+        const create_new_btn = document.getElementById('create-new-' + subject_name + '-btn')
+        const use_existing_container = document.getElementById('use-existing-' + subject_name + '-container')
+        const create_new_container = document.getElementById('create-new-' + subject_name + '-container')
+
+        var use_existing_collapse = new bootstrap.Collapse(use_existing_container, { toggle: true })
+        var create_new_collapse = new bootstrap.Collapse(create_new_container, { toggle: false})
+
+        function on_new_change(check) {
+            if (check.checked) {
+                use_existing_collapse.hide()
+                create_new_collapse.show()
+
+                var new_inputs = document.getElementsByClassName('new-' + subject_name + '-input')
+                var existing_inputs = document.getElementsByClassName('existing-' + subject_name + '-input')
+
+                for (var el of new_inputs) {
+                    el.disabled = false
+                }
+                for (var el of existing_inputs) {
+                    el.disabled = true
+                }
+            }
+        }
+
+        function on_existing_change(check) {
+            if (check.checked) {
+                use_existing_collapse.show()
+                create_new_collapse.hide()
+
+                var new_inputs = document.getElementsByClassName('new-' + subject_name + '-input')
+                var existing_inputs = document.getElementsByClassName('existing-' + subject_name + '-input')
+
+                for (var el of new_inputs) {
+                    el.disabled = true
+                }
+                for (var el of existing_inputs) {
+                    el.disabled = false 
+                }
+            }
+        }
+
+        use_existing_btn.addEventListener('change', () => on_existing_change(use_existing_btn))
+        create_new_btn.addEventListener('change', () => on_new_change(create_new_btn))
+        on_existing_change(use_existing_btn)
+        on_new_change(create_new_btn)
+    }
+
+    add_create_new_event_listener('type')
+    add_create_new_event_listener('station')
+    add_create_new_event_listener('dropoff')
+    add_create_new_event_listener('department')
+
+
+    // make use current location button set latitude and longitude
+    function on_curr_loc_btn_click_factory(prefix) {
+        // like with on_location_change_factory, this is a curry-ed function
+        const lat_field = document.getElementById(prefix + '-latitude')
+        const long_field = document.getElementById(prefix + '-longitude')
+        return function() {
+            const success = (position) => {
+                // set long and lat value to long and lat
+                lat_field.value = position.coords.latitude
+                long_field.value = position.coords.longitude
+            }
+            const error = () => {
+                console.warn('Geolocation denied')
+            }
+            navigator.geolocation.getCurrentPosition(success, error, {enableHighAccuracy: true})
+        }
+    } 
+    const station_btn = document.getElementById('cCurrLocBtn')
+    const on_station_btn_click = on_curr_loc_btn_click_factory('id_station')
+    station_btn.addEventListener('click', on_station_btn_click)
+
+    const dropoff_btn = document.getElementById('dCurrLocBtn')
+    const on_dropoff_btn_click = on_curr_loc_btn_click_factory('id_dropoff')
+    dropoff_btn.addEventListener('click', on_dropoff_btn_click)
+</script>
+{% endblock content %}

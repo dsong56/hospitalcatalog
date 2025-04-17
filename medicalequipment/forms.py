@@ -60,10 +60,13 @@ class UsageHistoryForm(forms.ModelForm):
 
         
 class EquipmentForm(forms.ModelForm):
-    file = forms.FileField(required=False)
+    file = forms.FileField(required=False, label='Image File', label_suffix='')
     class Meta:
         model = Equipment
         fields = ['type', 'department', 'location', 'dropoff_location', 'is_checked_out', 'clean_status']
+        labels = {
+            'clean_status': 'Clean'
+        }
 
 class DepartmentForm(forms.ModelForm):
     class Meta:
