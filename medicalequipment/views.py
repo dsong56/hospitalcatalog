@@ -590,8 +590,6 @@ def create_collection(request):
 @user_can_edit_collection_test()
 def edit_collection(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
-    if collection.creator != request.user:
-        return render(request, 'fail.html')
     form = CollectionForm(request.POST or None, instance=collection, user=request.user)
     if form.is_valid():
         form.save()
@@ -602,8 +600,6 @@ def edit_collection(request, pk):
 @user_can_edit_collection_test()
 def delete_collection(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
-    if collection.creator != request.user:
-        return render(request, 'fail.html')
     if request.method == 'POST':
         collection.delete()
         messages.success(request, "Collection deleted successfully.")
@@ -656,9 +652,6 @@ class CollectionDetailView(LoginRequiredMixin, UserCanAccessCollectionMixin, gen
 @user_can_edit_collection_test()
 def collection_add_item(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
-    if collection.creator != request.user:
-        # maybe replace theses with 404?
-        return render(request, 'fail.html')
     if request.method == 'POST':
         add_item_form = AddEquipmentToCollectionForm(request.POST, collection=collection, prefix='add')
         if add_item_form.is_valid():
@@ -676,8 +669,6 @@ def collection_add_item(request, pk):
 @user_can_edit_collection_test()
 def collection_add_users(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
-    if collection.creator != request.user:
-        return render(request, 'fail.html')
     if request.method == 'POST' and 'delete_user' in request.POST:
         user_pk = request.POST['delete_user']
         logger.warning(collection.shared_users.all())
