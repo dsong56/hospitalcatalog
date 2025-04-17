@@ -89,6 +89,10 @@ class CollectionForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
+        self.fields['is_public'].initial = True
+        self.is_librarian = self.user and self.user.groups.filter(name="Librarian").exists()
+        if not self.is_librarian:
+            self.fields['is_public'].disabled = True
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -100,8 +104,7 @@ class CollectionForm(forms.ModelForm):
     
     def clean_is_public(self):
         is_public = self.cleaned_data['is_public']
-        is_librarian = self.user and self.user.groups.filter(name="Librarian").exists()
-        if not is_librarian and not is_public:
+        if not self.is_librarian and not is_public:
             raise ValidationError('Patrons are not allowed to create private collections')
         return is_public
 

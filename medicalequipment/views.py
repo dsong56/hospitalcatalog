@@ -577,7 +577,9 @@ class LocationCreateView(generic.CreateView):
 def create_collection(request):
     if request.method == 'POST':
         form = CollectionForm(request.POST, user=request.user)
+        logger.warning('hi', form.is_valid(), form.cleaned_data.keys())
         if form.is_valid():
+            logger.warning('hi2')
             collection = form.save(commit=False)
             collection.creator = request.user
             collection.save()

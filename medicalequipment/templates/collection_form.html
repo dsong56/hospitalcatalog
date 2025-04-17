@@ -18,9 +18,14 @@
         {{ form.description.label_tag }} {{ form.description|add_class:"form-control" }}
       </div>
       {% if user|is_librarian %}
-        <div class="form-group mb-3">
+        <div class="form-check mb-3 ps-0">
           {{ form.is_public.errors }}
-          {{ form.is_public.label_tag }} {{ form.is_public|add_class:"form-check-input" }}
+          {% render_label form.is_public css_class="form-check-label" %} {{ form.is_public|add_class:"form-check-input float-none ms-2" }}
+        </div>
+      {% else %}
+        <div class="form-check mb-3 ps-0">
+          {{ form.is_public.errors }}
+          {% render_label form.is_public css_class="form-check-label opacity-50" %} {{ form.is_public|add_class:"form-check-input float-none ms-2" }}
         </div>
       {% endif %}
       <button type="submit" class="btn btn-primary">Save Collection</button>

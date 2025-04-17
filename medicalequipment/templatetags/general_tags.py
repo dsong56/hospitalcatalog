@@ -10,3 +10,8 @@ def get_user_profile_attr(user, attr):
 def is_librarian(user):
     # maybe you could also do this in template but i have not been able to get it to work
     return user.groups.filter(name="Librarian").exists()
+
+# from: https://stackoverflow.com/questions/68290318/django-adding-custom-class-to-label-tag
+@register.simple_tag
+def render_label(bound_field, css_class):
+    return bound_field.label_tag(attrs={'class': css_class})
