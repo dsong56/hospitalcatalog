@@ -243,6 +243,7 @@
     <div class="my-5">
         <input type="submit" class="btn btn-primary" value="Submit">
         <a href="{% url 'librarian_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        <a href="{% url 'equipment_delete' equipment.pk %}" class="btn btn-danger">Delete</a>
     </div>
 </form>
 

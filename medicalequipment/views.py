@@ -555,6 +555,18 @@ def equipment_edit(request, equipment_id):
     }
     return render(request, 'equipment_form.html', context)
 
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
+def equipment_delete(request, equipment_id):
+    # much of this is copied from collection_delete
+    # this design is maybe not that RESTful, but I think it is ok for now 
+    equipment = get_object_or_404(Equipment, pk=equipment_id)
+    if request.method == 'POST':
+        equipment.delete()
+        messages.success(request, "Equipment deleted successfully.")
+        return redirect('equipment_list')
+    return render(request, 'equipment_delete.html', {'equipment': equipment})
+
 class DepartmentCreateView(generic.CreateView):
     model = Department
     template_name = 'department_form.html'

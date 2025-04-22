@@ -56,6 +56,7 @@ urlpatterns = [
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
     path('equipment/<int:equipment_id>/update_status/', views.update_equipment_status, name='update_equipment_status'),
     path('equipment/<int:equipment_id>/edit/', views.equipment_edit, name='equipment_edit'),
+    path('equipment/<int:equipment_id>/delete/', views.equipment_delete, name='equipment_delete'),
     path('usage/delete/<int:usage_id>/', views.delete_usage, name='delete_usage'),
     path('collections/<int:pk>/', views.CollectionDetailView.as_view(), name='detail_collection'),
     path('collections/<int:pk>/items/', views.collection_add_item, name='add_item_collection'),
