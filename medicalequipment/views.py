@@ -12,7 +12,7 @@ from django import forms
 from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
 from .models import UsageHistory, Equipment, Department, Type, Location, Upload, UserProfile, ItemReview, CleanStatus, Collection, UserProfile
 from .settings import *
-from .utils import sortby_distance, sortby_alphabetic
+from .utils import sortby_distance
 from django.http import HttpResponseBadRequest
 import boto3
 from django.conf import settings
@@ -361,6 +361,7 @@ class EquipmentListView(generic.ListView):
 
         # Sorting
         sortby = self.request.GET.get('sortby', None)
+        self.sortby = sortby
         latitude = self.request.GET.get('latitude', None)
         longitude = self.request.GET.get('longitude', None)
         self.error_message = None # is this a bad pattern? 
@@ -375,17 +376,16 @@ class EquipmentListView(generic.ListView):
             current_location = Location(name=None, latitude=latitude, longitude=longitude, floor=None)
             return sortby_distance(current_location, queryset)
         
-        elif sortby == 'alphabetic':
-            return sortby_alphabetic(queryset)
-        
-        elif sortby == None:
-            return queryset
+        # sortby == 'alphabetic'
+        else:
+            return queryset.order_by('type__name')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['departments'] = Department.objects.all()
         context['locations'] = Location.objects.all()
         context['error_message'] = self.error_message
+        context['sortby'] = self.sortby
         return context
 
 def save_and_add_form_to_post_if_new(new_or_existing, form, post_data, post_name):

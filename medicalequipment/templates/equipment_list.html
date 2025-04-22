@@ -173,8 +173,10 @@
         }
         navigator.geolocation.getCurrentPosition(success, error)
     }
-
-    window.addEventListener('load', findLoc)
+    
+    if ("{{ sortby }}" === "nearest") {
+        window.addEventListener('load', findLoc)
+    }
 </script>
 
 {% endblock content %}
