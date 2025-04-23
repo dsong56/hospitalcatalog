@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% load static %}
+{% load general_tags %}
+
+<div class="container w-75 border rounded bg-light p-3">
+    {% if user|is_librarian %}
+    <div class="container mb-2">
+        <a href="{% url 'librarian_dashboard' %}" class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+    {% else %}
+    <div class="container mb-2">
+        <a href="{% url 'patron_dashboard' %}" class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+    {% endif %}      
+
+    <div class="d-flex flex-column justify-content-center align-items-center" id="startContainer">
+        <img width="256" src="{% static 'qr_scan.svg' %}" alt="Camera based scan" style="opacity: 0.8;">
+        <button class="btn btn-primary mt-3" id="startScan">Start Scanning</button>
+        <strong class="mt-3" id="errorMessage"></strong>
+    </div>
+    <div class="d-none flex-column justify-content-center align-items-center" id="scanContainer">
+        <div id="reader" class="w-100"></div>
+        <button class="btn btn-danger mt-3" id="stopScan">Stop Scanning</button>
+    </div>
+</div>
+
+<!-- see https://scanapp.org/html5-qrcode-docs/docs/intro -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+    // copied and pasted almost directly from https://scanapp.org/html5-qrcode-docs/docs/intro
+    function onScanSuccess(decodedText, decodedResult) {
+        // redirect to url
+        // note, if another 1 is in the reversed url, this will break (e.g. /1/1/ ~> /decodedText/1/)
+        const url = "{% url 'equipment_detail' pk=1 %}".replace("1", decodedText)
+        window.location.href = url
+    }
+
+    function onScanFailure(error) {
+        // do nothing
+    }
+
+    const startContainer = document.getElementById('startContainer')
+    const scanContainer = document.getElementById('scanContainer')
+
+    function showStartScreen() {
+        startContainer.classList.remove('d-none')
+        startContainer.classList.add('d-flex')
+        scanContainer.classList.add('d-none')
+        scanContainer.classList.remove('d-flex')
+    }
+
+    function showScanScreen() {
+        startContainer.classList.add('d-none')
+        startContainer.classList.remove('d-flex')
+        scanContainer.classList.remove('d-none')
+        scanContainer.classList.add('d-flex')
+    }
+
+    let qrscanner = new Html5Qrcode("reader", verbose=false)
+
+    const startButton = document.getElementById("startScan")
+    const stopButton = document.getElementById("stopScan")
+    const errorMessageEl = document.getElementById("errorMessage")
+    startButton.addEventListener("click", () => {
+        Html5Qrcode.getCameras().then(devices => {
+            if (devices && devices.length) {
+                var cameraId = devices[0].id
+                showScanScreen()
+                qrscanner.start(
+                    cameraId,
+                    {
+                        fps: 25,
+                        qrbox: { width: 250, height: 250 }
+                    },
+                    onScanSuccess,
+                    onScanFailure
+                ).catch((err) => {
+                    showStartScreen()
+                    errorMessageEl.textContent = "Error: Could not start QR scan"
+                })
+                console.log("hi")
+            }
+        }).catch(err => {
+            errorMessageEl.textContent = "Error: Could not get camera ID. When prompted, please allow this site to use your camera"
+        });
+    })
+
+    stopButton.addEventListener("click", () => {
+        qrscanner.stop().then((ignore) => {
+            showStartScreen()
+        }).catch((err) => {
+            console.error("Could not stop scanner: " + err)
+        })
+    })
+    
+</script>
+{% endblock content %}

@@ -251,8 +251,8 @@ def patron_dashboard(request):
         'usage_history': usage_history,
     })
 
-def search_equipment_by_qr(request):
-    return render(request, "search_equipment_by_qr.html")
+def scan_qr(request):
+    return render(request, "scan_qr.html")
 
 def UploadPfp(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
