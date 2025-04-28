@@ -43,13 +43,13 @@
         {% if user|is_librarian %}
             <div class="row mt-3">
                 <div class="col-6">
-                    <button type="button" id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#qrModal">
+                    <button type="button" id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center w-100" data-bs-toggle="modal" data-bs-target="#qrModal">
                         Generate QR Code
                         <i class="material-icons ms-1">qr_code</i>
                     </button>
                 </div>
                 <div class="col-6">
-                    <a class="btn btn-primary d-flex align-items-center justify-content-center" href="{% url 'equipment_edit' equipment.id %}">
+                    <a class="btn btn-primary d-flex align-items-center justify-content-center w-100" href="{% url 'equipment_edit' equipment.id %}">
                         Edit 
                         <i class="material-icons ms-1">edit</i>
                     </a>
@@ -73,14 +73,16 @@
         {% else %} 
             <div class="row mt-3">
                 <div class="col-6">
-                    <button type="button" id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#qrModal">
+                    <button type="button" id="gen_qr_btn" class="btn btn-primary d-flex align-items-center justify-content-center w-100" data-bs-toggle="modal" data-bs-target="#qrModal">
                         Generate QR Code
                         <i class="material-icons ms-1">qr_code</i>
                     </button>
                 </div>
-                <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success">
-                    Request Usage
-                </a>
+                <div class="col-6">
+                    <a href="{% url 'request_usage' %}?equipment_id={{ equipment.id }}" class="btn btn-success w-100">
+                        Request Usage
+                    </a>
+                </div>
             </div>
         {% endif %}
     </div>
