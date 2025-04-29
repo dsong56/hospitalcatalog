@@ -111,7 +111,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'medicalequipment.views.is_librarian'
+                'medicalequipment.views.is_librarian',
+
             ],
         },
     },

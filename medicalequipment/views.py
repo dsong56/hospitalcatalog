@@ -76,10 +76,7 @@ def is_librarian(user):
         return True
     raise PermissionDenied
 
-def is_librarian(user):
-    if user.groups.filter(name="Librarian").exists():
-        return True
-    raise PermissionDenied
+
 
 def can_user_access_collection(collection, user):
     return collection.shared_users.filter(id=user.id).exists() or collection.is_public or user.groups.filter(name="Librarian").exists()
@@ -115,7 +112,7 @@ def librarian_dashboard(request):
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile': user_profile,
         'usage_history': usage_history,
-        'patrons': patrons,
+        'patrons' : patrons,
     })
 
 
