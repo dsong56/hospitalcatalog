@@ -267,7 +267,7 @@ def UploadPfp(request):
         if file_url:
             user_profile.image = file_url
             user_profile.save()
-            return role_based_redirect(request)
+            return redirect('profile_page')
         else:
             return JsonResponse({"error": "Upload failed"}, status=500)
 
