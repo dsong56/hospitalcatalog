@@ -40,7 +40,41 @@
       box-shadow: 0 30px 60px rgba(0,0,0,0.2);
       transform: scale(1);
     }
-
+    .container:hover {
+      transform: scale(1.01);
+    }
+    .profile-image {
+      max-width: 160px;
+      border-radius: 50%;
+      border: 4px solid #dee2e6;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      transition: all 0.4s ease;
+    }
+    .profile-image:hover {
+      transform: scale(1.08) rotate(1.5deg);
+    }
+    h1 {
+      font-weight: 700;
+      color: #2e2e2e;
+      font-size: 2rem;
+    }
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+      transform: scale(.85) translateY(-1.5rem) translateX(0.15rem);
+      opacity: .85;
+    }
+    .form-control {
+      border-radius: 12px;
+      border: 1px solid #ced4da;
+      padding: 1.2rem 1rem 0.6rem;
+      background-color: rgba(255,255,255,0.8);
+      transition: all 0.25s ease;
+    }
+    .form-control:focus {
+      border-color: #1cc88a;
+      box-shadow: 0 0 8px rgba(28, 200, 138, 0.3);
+      background-color: #fff;
+    }
     .btn-primary {
       background: linear-gradient(to right, #4e73df, #1cc88a);
       border: none;
