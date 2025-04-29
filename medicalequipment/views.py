@@ -856,3 +856,12 @@ def reject_request(request, request_id):
     return redirect('librarian_dashboard')
 
 
+@login_required
+@user_passes_test(is_librarian, login_url='/role-redirect/')
+def promote_user(request, user_id):
+    target = get_object_or_404(User, id=user_id)
+    librarian_group, _ = Group.objects.get_or_create(name='Librarian')
+    if not target.groups.filter(name='Librarian').exists():
+        target.groups.add(librarian_group)
+        messages.success(request, f"{target.username} is now a Librarian.")
+    return redirect('librarian_dashboard')
