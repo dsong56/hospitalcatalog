@@ -7,6 +7,9 @@ from django.contrib.auth.models import Group
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.views import generic
+from django.contrib.auth.models import Group, User
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
 from . import forms
 from django import forms
 from .forms import EquipmentForm, LocationForm, TypeForm, DepartmentForm, CollectionForm, ItemReviewForm, ProfileUpdateForm, AddEquipmentToCollectionForm, AddUserToCollectionForm
@@ -108,7 +111,7 @@ def user_can_edit_collection_test(pk_kwarg='pk'):
 def librarian_dashboard(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
     usage_history = EquipmentUsageRequest.objects.filter(status='pending')
-    patrons = User.objects.filter(groups__name='Patron')
+    patrons = User.objects.filter(groups__name='Patron').exclude(groups__name='Librarian')
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile': user_profile,
         'usage_history': usage_history,
@@ -819,6 +822,8 @@ def is_librarian(request):
     return {'is_librarian': is_librarian}
 
 
+
+
 @login_required
 @user_passes_test(is_librarian)
 def review_usage_requests(request):
@@ -854,12 +859,19 @@ def reject_request(request, request_id):
     return redirect('librarian_dashboard')
 
 
-@login_required
-@user_passes_test(is_librarian, login_url='/role-redirect/')
 def promote_user(request, user_id):
     target = get_object_or_404(User, id=user_id)
+    print(f"Attempting to promote user: {target.username} (ID: {user_id})")
+
     librarian_group, _ = Group.objects.get_or_create(name='Librarian')
+    print(f"Before promotion: {[g.name for g in target.groups.all()]}")
+
     if not target.groups.filter(name='Librarian').exists():
         target.groups.add(librarian_group)
+        target.save()  # Not always required, but sometimes helps in dev
+        print(f"After promotion: {[g.name for g in target.groups.all()]}")
         messages.success(request, f"{target.username} is now a Librarian.")
+    else:
+        print(f"{target.username} is already a Librarian.")
+
     return redirect('librarian_dashboard')
