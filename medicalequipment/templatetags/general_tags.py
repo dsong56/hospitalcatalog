@@ -1,10 +1,16 @@
 from django.template.defaulttags import register
+from django.contrib.auth.models import AnonymousUser
 from ..models import UserProfile
 
-@register.filter(attr=None)
+@register.filter
 def get_user_profile_attr(user, attr):
-    user_profile = UserProfile.objects.get(user=user)
-    return getattr(user_profile, attr)
+    if not user or isinstance(user, AnonymousUser) or not user.is_authenticated:
+        return ''
+    try:
+        user_profile = UserProfile.objects.get(user=user)
+        return getattr(user_profile, attr, '')
+    except UserProfile.DoesNotExist:
+        return ''
 
 @register.filter
 def is_librarian(user):

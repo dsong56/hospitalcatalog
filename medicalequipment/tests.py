@@ -1,7 +1,7 @@
 from django.test import TestCase, Client
 from medicalequipment.utils import haversine_distance
 from django.urls import reverse
-from medicalequipment.models import Equipment, Department, Location, Type, ItemReview
+from medicalequipment.models import Equipment, Department, Location, Type, ItemReview, UserProfile
 from django.contrib.auth.models import User
 import re
 
@@ -85,6 +85,7 @@ class ReviewTests(TestCase):
         self.client = Client()
 
         self.user = User.objects.create_user(username="john", password="testpass")
+        UserProfile.objects.create(user=self.user)
         self.other_user = User.objects.create_user(username="jane", password="testpass")
 
         self.equipment_type = Type.objects.create(name="X-Ray Machine", description="Test device")
@@ -104,8 +105,8 @@ class ReviewTests(TestCase):
         self.client.login(username="john", password="testpass")
 
         response = self.client.post(self.review_url, {
-            'rating': 5,
-            'comment': 'Great equipment!',
+            'review-rating': '5',
+            'review-comment': 'Great equipment!',
         })
 
         self.assertEqual(response.status_code, 302)
@@ -116,8 +117,8 @@ class ReviewTests(TestCase):
 
     def test_review_submission_blocked_for_unauthenticated_user(self):
         response = self.client.post(self.review_url, {
-            'rating': 4,
-            'comment': 'Trying to sneak in a review'
+            'review-rating': '4',
+            'review-comment': 'Trying to sneak in a review'
         })
 
         self.assertEqual(response.status_code, 302)
