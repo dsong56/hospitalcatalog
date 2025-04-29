@@ -1,6 +1,6 @@
 {% load static %}
 
-<div class="modal fade" role="dialog" id="scanModel" tabindex="-1">
+<div class="modal fade" role="dialog" id="scanModal" tabindex="-1">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -26,7 +26,7 @@
 <div class="container">
     <div class="row align-items-center">
         <div class="col-6 p-0">
-            <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} class="form-select" id="equipmentSelect">
+            <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} class="form-select">
                 {% for group_name, group_choices, group_index in widget.optgroups %}
                     {% if group_name %}<optgroup label="{{ group_name }}">{% endif %}
                         {% for option in group_choices %}
@@ -37,31 +37,19 @@
             </select>
         </div>
         <div class="col-auto mx-3">or</div>
-        <button type="button" id="scanQRModalButton" class="btn btn-primary col-3" data-bs-toggle="modal" data-bs-target="#scanModel">Scan QR Code</button>
+        <button type="button" id="scanQRModalButton" class="btn btn-primary col-3" data-bs-toggle="modal" data-bs-target="#scanModal">Scan QR Code</button>
     </div>
  </div>
 
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <script>
-    const equipmentSelect = document.getElementById("equipmentSelect")
+    const equipmentSelect = document.getElementById("id_add-equipment")
     // copied and pasted almost directly from https://scanapp.org/html5-qrcode-docs/docs/intro
-    function onScanSuccess(decodedText, decodedResult) {
-        // redirect to url
-        // note, if another 1 is in the reversed url, this will break (e.g. /1/1/ ~> /decodedText/1/)
-        for (var i = 0; i < equipmentSelect.options.length; i++) {
-            if (equipmentSelect.options[i].value == decodedText) {
-                equipmentSelect.options.selectedIndex = i;
-            }
-        }
-    }
-
-    function onScanFailure(error) {
-        // do nothing
-    }
 
     const startContainer = document.getElementById('startContainer')
     const scanContainer = document.getElementById('scanContainer')
+    const scanModal = new bootstrap.Modal(document.getElementById('scanModal'))
 
     function showStartScreen() {
         startContainer.classList.remove('d-none')
@@ -77,7 +65,34 @@
         scanContainer.classList.add('d-flex')
     }
 
+
     let qrscanner = new Html5Qrcode("reader", verbose=false)
+
+    function stopScan() {
+        console.log("stopping scan")
+        qrscanner.stop().then((ignore) => {
+            showStartScreen()
+        }).catch((err) => {
+            console.error("Could not stop scanner: " + err)
+        })
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // redirect to url
+        // note, if another 1 is in the reversed url, this will break (e.g. /1/1/ ~> /decodedText/1/)
+        stopScan()
+        scanModal.toggle()
+        for (let i = 0; i < equipmentSelect.options.length; i++) {
+            console.log(i)
+            if (equipmentSelect.options[i].value == decodedText) {
+                equipmentSelect.options.selectedIndex = i;
+            }
+        }
+    }
+
+    function onScanFailure(error) {
+        // do nothing
+    }
 
     const startButton = document.getElementById("startScan")
     const stopButton = document.getElementById("stopScan")
@@ -100,20 +115,12 @@
                     showStartScreen()
                     errorMessageEl.textContent = "Error: Could not start QR scan"
                 })
-                console.log("hi")
+                console.log("hello")
             }
         }).catch(err => {
             errorMessageEl.textContent = "Error: Could not get camera ID. When prompted, please allow this site to use your camera"
         });
     })
-
-    function stopScan() {
-        qrscanner.stop().then((ignore) => {
-            showStartScreen()
-        }).catch((err) => {
-            console.error("Could not stop scanner: " + err)
-        })
-    }
 
     stopButton.addEventListener("click", stopScan)
     closeButton.addEventListener("click", stopScan)
