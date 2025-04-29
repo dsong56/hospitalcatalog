@@ -13,7 +13,6 @@
     </div>
 
     <h3 class="mt-4 mb-3">Equipment Usage Requests</h3>
-
     {% if usage_history %}
         <ul class="list-group">
             {% for request in usage_history %}
@@ -22,13 +21,11 @@
                     Start Time: {{ request.start_time }}<br>
                     End Time: {{ request.end_time }}<br>
                     Status: {{ request.status }}<br>
-
                     <div class="mt-3">
                         <form action="{% url 'approve_request' request.id %}" method="post" style="display:inline;">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-success btn-sm mr-2">Approve</button>
                         </form>
-
                         <form action="{% url 'reject_request' request.id %}" method="post" style="display:inline;">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-danger btn-sm">Reject</button>
@@ -40,5 +37,33 @@
     {% else %}
         <p>No pending requests found.</p>
     {% endif %}
+
+    <h3 class="mt-5 mb-3">Patrons</h3>
+    {% if patrons %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patron in patrons %}
+                    <tr>
+                        <td>{{ patron.username }}{% if patron.first_name or patron.last_name %} ({{ patron.first_name }} {{ patron.last_name }}){% endif %}</td>
+                        <td>
+                            <form action="{% url 'promote_user' patron.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-warning btn-sm">Promote</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No patrons found.</p>
+    {% endif %}
+
 </div>
 {% endblock %}
