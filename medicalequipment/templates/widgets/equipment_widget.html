@@ -1,4 +1,5 @@
 {% load static %}
+{% load general_tags %}
 
 <div class="modal fade" role="dialog" id="scanModal" tabindex="-1">
     <div class="modal-dialog" role="document">
@@ -26,7 +27,7 @@
 <div class="container">
     <div class="row align-items-center">
         <div class="col-6 p-0">
-            <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} class="form-select">
+            <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} class="form-select" id="fallbackSelectId">
                 {% for group_name, group_choices, group_index in widget.optgroups %}
                     {% if group_name %}<optgroup label="{{ group_name }}">{% endif %}
                         {% for option in group_choices %}
@@ -44,7 +45,11 @@
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <script>
-    const equipmentSelect = document.getElementById("id_add-equipment")
+    let selectId = "{{ widget.attrs|get_item:'id' }}"
+    if (!selectId) {
+        selectId = "fallbackSelectId"
+    }
+    const equipmentSelect = document.getElementById(selectId)
     // copied and pasted almost directly from https://scanapp.org/html5-qrcode-docs/docs/intro
 
     const startContainer = document.getElementById('startContainer')
@@ -83,7 +88,6 @@
         stopScan()
         scanModal.toggle()
         for (let i = 0; i < equipmentSelect.options.length; i++) {
-            console.log(i)
             if (equipmentSelect.options[i].value == decodedText) {
                 equipmentSelect.options.selectedIndex = i;
             }
