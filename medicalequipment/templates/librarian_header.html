@@ -1,138 +1,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<header class="bg-dark text-light">
+    <div class="d-flex flex-wrap align-items-center justify-content-between p-3">
+        <ul class="nav d-flex align-items-center justify-content-center text-small ms-2 text-align-center">
+            <li>
+                <i class="material-icons d-block mx-auto">home</i>
+                Home
+            </li>
+        </ul>
 
-<header class="mega-header position-relative">
-  <div class="header-overlay"></div>
-  <div class="d-flex flex-wrap align-items-center justify-content-between px-4 py-3 position-relative z-1">
-    <ul class="nav d-flex align-items-center justify-content-center text-small mb-0 header-nav">
-      <li class="nav-item enhanced-nav text-center px-4 py-2">
-        <i class="material-icons icon-glow mb-1">home</i>
-        <span class="nav-label">Home</span>
-      </li>
-      <li class="nav-item enhanced-nav text-center px-4 py-2">
-        <i class="material-icons icon-glow mb-1">search</i>
-        <span class="nav-label">Search</span>
-      </li>
-      <li class="nav-item enhanced-nav text-center px-4 py-2">
-        <i class="material-icons icon-glow mb-1">person</i>
-        <span class="nav-label">Profile</span>
-      </li>
-    </ul>
-    <div class="text-end text-greeting">Welcome, Legend</div>
-  </div>
+        <div>
+            hi
+        </div>
+    </div>
 </header>
-
-<style>
-  .mega-header {
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    color: #fff;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.75);
-    border-bottom: 4px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(12px);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .header-overlay {
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
-    transform: rotate(25deg);
-    animation: float-bg 20s linear infinite;
-    z-index: 0;
-  }
-
-  @keyframes float-bg {
-    0% { transform: rotate(25deg) translate(0, 0); }
-    100% { transform: rotate(25deg) translate(-20%, -20%); }
-  }
-
-  .header-nav {
-    gap: 1rem;
-  }
-
-  .enhanced-nav {
-    list-style: none;
-    border-radius: 14px;
-    position: relative;
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(6px);
-    transition: all 0.4s ease;
-    box-shadow: 0 0 0 transparent;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    color: #dee2e6;
-  }
-
-  .enhanced-nav:hover {
-    transform: translateY(-4px) scale(1.03);
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.2), 0 0 15px rgba(100, 255, 218, 0.3);
-  }
-
-  .icon-glow {
-    font-size: 28px;
-    color: #66fcf1;
-    transition: transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
-    text-shadow: 0 0 10px rgba(102,252,241,0.4);
-  }
-
-  .enhanced-nav:hover .icon-glow {
-    transform: scale(1.2);
-    color: #00fff7;
-    text-shadow: 0 0 20px rgba(0,255,255,0.8), 0 0 40px rgba(0,255,255,0.5);
-  }
-
-  .nav-label {
-    display: block;
-    font-size: 0.9rem;
-    margin-top: 4px;
-    color: #adb5bd;
-    transition: color 0.3s ease;
-  }
-
-  .enhanced-nav:hover .nav-label {
-    color: #ffffff;
-  }
-
-  .text-greeting {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #f1f3f5;
-    text-shadow: 0 0 5px rgba(255,255,255,0.2);
-    background: linear-gradient(90deg, #64ffda, #4dabf7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: pulse-text 2s infinite;
-  }
-
-  @keyframes pulse-text {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
-  }
-
-  @media (max-width: 768px) {
-    .header-nav {
-      flex-direction: row;
-      gap: 0.5rem;
-    }
-    .nav-label {
-      font-size: 0.75rem;
-    }
-    .text-greeting {
-      font-size: 1rem;
-    }
-    .icon-glow {
-      font-size: 24px;
-    }
-  }
-
-  @media (max-width: 576px) {
-    .enhanced-nav {
-      padding: 0.5rem 0.75rem;
-    }
-  }
-</style>
