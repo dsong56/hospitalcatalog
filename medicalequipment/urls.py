@@ -59,4 +59,6 @@ urlpatterns = [
    # path('review-usage-requests/', views.review_usage_requests, name='review_usage_requests'),
     path('approve-request/<int:request_id>/', views.approve_request, name='approve_request'),
     path('reject-request/<int:request_id>/', views.reject_request, name='reject_request'),
+    path('promote-user/<int:user_id>/', views.promote_user, name='promote_user'),
+
 ]
