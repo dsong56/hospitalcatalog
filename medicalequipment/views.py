@@ -111,10 +111,11 @@ def user_can_edit_collection_test(pk_kwarg='pk'):
 def librarian_dashboard(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
     usage_history = EquipmentUsageRequest.objects.filter(status='pending')
-
+    patrons = User.objects.filter(groups__name='Patron')
     return render(request, "medicalequipment/librarian_dashboard.html", {
         'user_profile': user_profile,
         'usage_history': usage_history,
+        'patrons': patrons,
     })
 
 
