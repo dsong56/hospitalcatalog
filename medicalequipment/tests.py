@@ -294,10 +294,10 @@ class UsageRequestTests(TestCase):
         self.client.login(username='patron', password='testpass')
 
         response = self.client.post(reverse('request_usage'), {
-            'equipment_id': self.equipment.id,
+            'equipment': self.equipment.id,
             'start_time': '2025-05-01T10:00',
             'end_time': '2025-05-01T12:00'
-        })        
+        })     
 
         request = EquipmentUsageRequest.objects.get(user=self.patron, equipment=self.equipment)
 
