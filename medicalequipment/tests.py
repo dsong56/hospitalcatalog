@@ -1,8 +1,9 @@
 from django.test import TestCase, Client
 from medicalequipment.utils import haversine_distance
 from django.urls import reverse
-from medicalequipment.models import Equipment, Department, Location, Type, ItemReview
-from django.contrib.auth.models import User
+from medicalequipment.models import Equipment, Department, Location, Type, ItemReview, UserProfile, Collection, EquipmentUsageRequest
+from medicalequipment.forms import AddEquipmentToCollectionForm
+from django.contrib.auth.models import User, Group
 import re
 
 # Create your tests here.
@@ -85,6 +86,7 @@ class ReviewTests(TestCase):
         self.client = Client()
 
         self.user = User.objects.create_user(username="john", password="testpass")
+        UserProfile.objects.create(user=self.user)
         self.other_user = User.objects.create_user(username="jane", password="testpass")
 
         self.equipment_type = Type.objects.create(name="X-Ray Machine", description="Test device")
@@ -104,8 +106,8 @@ class ReviewTests(TestCase):
         self.client.login(username="john", password="testpass")
 
         response = self.client.post(self.review_url, {
-            'rating': 5,
-            'comment': 'Great equipment!',
+            'review-rating': '5',
+            'review-comment': 'Great equipment!',
         })
 
         self.assertEqual(response.status_code, 302)
@@ -116,8 +118,8 @@ class ReviewTests(TestCase):
 
     def test_review_submission_blocked_for_unauthenticated_user(self):
         response = self.client.post(self.review_url, {
-            'rating': 4,
-            'comment': 'Trying to sneak in a review'
+            'review-rating': '4',
+            'review-comment': 'Trying to sneak in a review'
         })
 
         self.assertEqual(response.status_code, 302)
@@ -164,3 +166,146 @@ class ReviewTests(TestCase):
         response = self.client.post(delete_url)
         self.assertEqual(response.status_code, 403)
         self.assertTrue(ItemReview.objects.filter(id=review.id).exists())
+
+class RoleBasedRedirectTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='john', password='testpass')
+        UserProfile.objects.create(user=self.user)
+
+    def test_patron_redirect(self):
+        self.client.login(username='john', password='testpass')
+        response = self.client.get(reverse('role_redirect'))
+        self.assertRedirects(response, reverse('patron_dashboard'))
+
+    def test_librarian_redirect(self):
+        group = Group.objects.create(name='Librarian')
+        self.user.groups.add(group)
+        self.client.login(username='john', password='testpass')
+        response = self.client.get(reverse('role_redirect'))
+        self.assertRedirects(response, reverse('librarian_dashboard'))
+
+class AddEquipmentToCollectionFormTests(TestCase):
+    def setUp(self):
+        self.creator = User.objects.create_user(username='creator', password='testpass')
+        UserProfile.objects.create(user=self.creator, role='librarian')
+
+        self.collection = Collection.objects.create(
+            name='Test Collection',
+            is_public=True,
+            creator=self.creator
+        )
+
+        self.department = Department.objects.create(name='Radiology')
+        self.location = Location.objects.create(name='Room 101')
+        self.equipment_type = Type.objects.create(name='X-Ray')
+
+        self.equipment = Equipment.objects.create(
+            type=self.equipment_type,
+            department=self.department,
+            location=self.location,
+            dropoff_location=self.location
+        )
+
+    def test_form_validity(self):
+        form = AddEquipmentToCollectionForm(data={'equipment': self.equipment.id})
+        self.assertTrue(form.is_valid())
+
+class CollectionAccessRequestTests(TestCase):
+    def setUp(self):
+        self.creator = User.objects.create_user(username='creator', password='pass')
+        self.requester = User.objects.create_user(username='requester', password='pass')
+
+        UserProfile.objects.create(user=self.creator, role='librarian')
+        UserProfile.objects.create(user=self.requester, role='patron')
+
+        self.collection = Collection.objects.create(
+            name='Private Collection',
+            is_public=False,
+            creator=self.creator
+        )
+
+    def test_request_access(self):
+        self.client.login(username='requester', password='pass')
+        response = self.client.post(reverse('collection_list'), {
+            'request_access': f'{self.requester.id},{self.collection.id}'
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.collection.refresh_from_db()
+        self.assertIn(self.requester, self.collection.requesting_users.all())
+
+
+class EquipmentCleanStatusTests(TestCase):
+    def setUp(self):
+        self.librarian = User.objects.create_user(username='lib', password='testpass')
+        group = Group.objects.create(name='Librarian')
+        self.librarian.groups.add(group)
+        UserProfile.objects.create(user=self.librarian)
+        self.department = Department.objects.create(name='Surgery')
+        self.location = Location.objects.create(name='Room 202')
+        self.equipment_type = Type.objects.create(name='MRI')
+        self.equipment = Equipment.objects.create(
+            type=self.equipment_type,
+            department=self.department,
+            location=self.location,
+            dropoff_location=self.location
+        )
+
+    def test_mark_clean(self):
+        self.client.login(username='lib', password='testpass')
+        response = self.client.post(reverse('update_equipment_status', args=[self.equipment.id]), {'clean_status': 'clean'})
+        self.assertEqual(response.status_code, 302)
+
+class PromotePatronTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username='admin', password='testpass', email='admin@example.com')
+        self.patron = User.objects.create_user(username='patron', password='testpass')
+        UserProfile.objects.create(user=self.patron)
+        Group.objects.create(name='Librarian')
+
+    def test_promote(self):
+        self.client.login(username='admin', password='testpass')
+        response = self.client.post(reverse('promote_user', args=[self.patron.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.patron.groups.filter(name='Librarian').exists())
+
+class UsageRequestTests(TestCase):
+    def setUp(self):
+        self.librarian = User.objects.create_user(username='lib', password='testpass')
+        group = Group.objects.create(name='Librarian')
+        self.librarian.groups.add(group)
+        UserProfile.objects.create(user=self.librarian)
+
+        self.patron = User.objects.create_user(username='patron', password='testpass')
+        UserProfile.objects.create(user=self.patron, role='patron')
+
+        self.department = Department.objects.create(name='Radiology')
+        self.location = Location.objects.create(name='Main', latitude=0.0, longitude=0.0)
+        self.equipment_type = Type.objects.create(name='MRI', description='Magnetic Resonance Imaging')
+
+        self.equipment = Equipment.objects.create(
+            type=self.equipment_type,
+            department=self.department,
+            location=self.location,
+            dropoff_location=self.location
+        )
+
+    def test_patron_request_and_librarian_approval(self):
+        self.client.login(username='patron', password='testpass')
+
+        response = self.client.post(reverse('request_usage'), {
+            'equipment': self.equipment.id,
+            'start_time': '2025-05-01T10:00',
+            'end_time': '2025-05-01T12:00'
+        })     
+
+        request = EquipmentUsageRequest.objects.get(user=self.patron, equipment=self.equipment)
+
+        self.client.logout()
+        self.client.login(username='lib', password='testpass')
+        response = self.client.post(reverse('approve_request', args=[request.id]))
+
+        self.assertEqual(response.status_code, 302)
+
+        request.refresh_from_db()
+        self.assertEqual(request.status, 'approved')

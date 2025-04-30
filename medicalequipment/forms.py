@@ -10,6 +10,8 @@ from django.core.exceptions import ValidationError
 import logging
 logger = logging.getLogger(__name__)
 
+class EquipmentSelectWidget(forms.widgets.Select):
+    template_name = "widgets/equipment_widget.html"
 class SortForm(forms.Form):
     sort_type = forms.ChoiceField(
         label='Sort by',
@@ -31,6 +33,9 @@ class EquipmentUsageRequestForm(forms.ModelForm):
     class Meta:
         model = EquipmentUsageRequest
         fields = ['equipment', 'start_time', 'end_time']
+        widgets = {
+            'equipment': EquipmentSelectWidget()
+        }
 
     start_time = forms.DateTimeField(widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}))
     end_time = forms.DateTimeField(widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}))
@@ -147,7 +152,7 @@ class RemoveCollectionFromEquipmentForm(forms.Form):
         return instance
     
 class AddEquipmentToCollectionForm(forms.Form):
-    equipment = forms.ModelChoiceField(queryset=Equipment.objects.all(), validators=[validate_in_no_other_private_collections])
+    equipment = forms.ModelChoiceField(queryset=Equipment.objects.all(), validators=[validate_in_no_other_private_collections], widget=EquipmentSelectWidget())
 
     def __init__(self, *args, **kwargs):
         self.collection = kwargs.pop('collection', None)
