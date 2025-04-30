@@ -2,14 +2,14 @@
 {% load general_tags %}
 
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="light"> <!-- default theme is light -->
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- ensures responsive layout -->
   <title>Update Profile</title>
-  <link rel="icon" href="{% static 'images/favicon.png' %}">
+  <link rel="icon" href="{% static 'images/favicon.png' %}"> <!-- favicon in browser tab -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"> <!-- icon library -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -24,13 +24,6 @@
       padding: 60px 15px;
       overflow-x: hidden;
       color: #212529;
-    }
-    ::-webkit-scrollbar {
-      width: 10px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(to bottom, #4e73df, #1cc88a);
-      border-radius: 10px;
     }
     .container {
       max-width: 820px;
@@ -54,23 +47,6 @@
     .profile-image:hover {
       transform: scale(1.08) rotate(1.5deg);
     }
-    h1 {
-      font-weight: 700;
-      color: #2e2e2e;
-      font-size: 2rem;
-    }
-    .form-floating > .form-control:focus ~ label,
-    .form-floating > .form-control:not(:placeholder-shown) ~ label {
-      transform: scale(.85) translateY(-1.5rem) translateX(0.15rem);
-      opacity: .85;
-    }
-    .form-control {
-      border-radius: 12px;
-      border: 1px solid #ced4da;
-      padding: 1.2rem 1rem 0.6rem;
-      background-color: rgba(255,255,255,0.8);
-      transition: all 0.25s ease;
-    }
     .form-control:focus {
       border-color: #1cc88a;
       box-shadow: 0 0 8px rgba(28, 200, 138, 0.3);
@@ -83,37 +59,10 @@
       font-weight: 600;
       border-radius: 14px;
       box-shadow: 0 5px 15px rgba(78,115,223,0.4);
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-primary i {
-      margin-right: 0.5rem;
-      animation: pulse 1.5s infinite ease-in-out;
     }
     .btn-primary:hover {
       background: linear-gradient(to right, #3c5dc6, #17a673);
       transform: translateY(-2px);
-    }
-    .btn-outline-secondary:hover {
-      background: #6c757d;
-      color: #fff;
-      transform: scale(1.05);
-    }
-    .notification, .success-message {
-      padding: 14px 22px;
-      border-radius: 10px;
-      margin-top: 25px;
-      font-size: 1rem;
-    }
-    .notification {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
-    .success-message {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
     }
     .btn-toggle-dark {
       position: fixed;
@@ -139,55 +88,34 @@
       padding: 8px 16px;
       border-radius: 6px;
       cursor: pointer;
-      font-weight: 500;
     }
     input[type="file"]:hover::file-selector-button {
       background: #3c5dc6;
-    }
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.6; }
-      100% { opacity: 1; }
-    }
-    @media (max-width: 576px) {
-      .container {
-        padding: 30px 20px;
-      }
-      .profile-image {
-        max-width: 120px;
-      }
-      h1 {
-        font-size: 1.6rem;
-      }
-      .btn-toggle-dark {
-        top: 12px;
-        right: 12px;
-      }
     }
   </style>
 </head>
 <body>
 
   <button class="btn btn-toggle-dark" id="toggleDark" title="Toggle dark mode">
-    <i class="fas fa-moon"></i>
+    <i class="fas fa-moon"></i> <!-- moon icon for dark mode -->
   </button>
 
-  <div class="container shadow">
+  <div class="container shadow"> <!-- main content wrapper -->
     <div class="mb-4">
       <a href="{% url user|is_librarian|yesno:'librarian_dashboard,patron_dashboard' %}" class="btn btn-outline-secondary">
-        <i class="fas fa-arrow-left me-2"></i>Back
+        <i class="fas fa-arrow-left me-2"></i>Back <!-- back button -->
       </a>
     </div>
 
     <div class="text-center">
       <h1 class="mb-4">Update Your Profile</h1>
-      <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image" aria-label="Current profile picture">
+      <img src="{{ user_profile.image.url }}" alt="Profile Picture" class="profile-image" aria-label="Current profile picture"> <!-- displays current profile pic -->
     </div>
 
-    <form method="POST" enctype="multipart/form-data" novalidate>
+    <form method="POST" enctype="multipart/form-data" novalidate> <!-- allows file upload -->
       {% csrf_token %}
       <div class="form-floating mb-3">
-        <input id="username" type="text" name="username" value="{{ user_profile.user.username }}" class="form-control" placeholder="Username" disabled>
+        <input id="username" type="text" name="username" value="{{ user_profile.user.username }}" class="form-control" placeholder="Username" disabled> <!-- disabled username -->
         <label for="username">Username</label>
       </div>
 
@@ -198,11 +126,11 @@
 
       <div class="mb-4">
         <label for="image" class="form-label">Profile Picture</label>
-        <input id="image" type="file" name="image" class="form-control" accept="image/*">
+        <input id="image" type="file" name="image" class="form-control" accept="image/*"> <!-- upload new profile image -->
       </div>
 
       <button type="submit" class="btn btn-primary w-100">
-        <i class="fas fa-cloud-upload-alt"></i>Update Profile
+        <i class="fas fa-cloud-upload-alt"></i>Update Profile <!-- submit button -->
       </button>
     </form>
   </div>
