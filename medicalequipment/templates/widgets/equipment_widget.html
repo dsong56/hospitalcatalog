@@ -1,0 +1,131 @@
+{% load static %}
+{% load general_tags %}
+
+<div class="modal fade" role="dialog" id="scanModal" tabindex="-1">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Scan QR Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" id="closeScanModal"></button>
+            </div>
+            <div class="modal-body d-flex justify-content-center align-items-center">
+                <div class="d-flex flex-column justify-content-center align-items-center" id="startContainer">
+                    <img width="256" src="{% static 'qr_scan.svg' %}" alt="Camera based scan" style="opacity: 0.8;">
+                    <button type="button" class="btn btn-primary mt-3" id="startScan">Start Scanning</button>
+                    <strong class="mt-3" id="errorMessage"></strong>
+                </div>
+                <div class="d-none flex-column justify-content-center align-items-center w-100" id="scanContainer">
+                    <div id="reader" class="w-100" width="256"></div>
+                    <button type="button" class="btn btn-danger mt-3" id="stopScan">Stop Scanning</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Taken from "django/forms/widgets/select.html" -->
+<div class="container">
+    <div class="row align-items-center">
+        <div class="col-6 p-0">
+            <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} class="form-select" id="fallbackSelectId">
+                {% for group_name, group_choices, group_index in widget.optgroups %}
+                    {% if group_name %}<optgroup label="{{ group_name }}">{% endif %}
+                        {% for option in group_choices %}
+                            {% include option.template_name with widget=option %}
+                        {% endfor %}
+                    {% if group_name %}</optgroup>{% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto mx-3">or</div>
+        <button type="button" id="scanQRModalButton" class="btn btn-primary col-3" data-bs-toggle="modal" data-bs-target="#scanModal">Scan QR Code</button>
+    </div>
+ </div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+    let selectId = "{{ widget.attrs|get_item:'id' }}"
+    if (!selectId) {
+        selectId = "fallbackSelectId"
+    }
+    const equipmentSelect = document.getElementById(selectId)
+    // copied and pasted almost directly from https://scanapp.org/html5-qrcode-docs/docs/intro
+
+    const startContainer = document.getElementById('startContainer')
+    const scanContainer = document.getElementById('scanContainer')
+    const scanModal = new bootstrap.Modal(document.getElementById('scanModal'))
+
+    function showStartScreen() {
+        startContainer.classList.remove('d-none')
+        startContainer.classList.add('d-flex')
+        scanContainer.classList.add('d-none')
+        scanContainer.classList.remove('d-flex')
+    }
+
+    function showScanScreen() {
+        startContainer.classList.add('d-none')
+        startContainer.classList.remove('d-flex')
+        scanContainer.classList.remove('d-none')
+        scanContainer.classList.add('d-flex')
+    }
+
+
+    let qrscanner = new Html5Qrcode("reader", verbose=false)
+
+    function stopScan() {
+        console.log("stopping scan")
+        qrscanner.stop().then((ignore) => {
+            showStartScreen()
+        }).catch((err) => {
+            console.error("Could not stop scanner: " + err)
+        })
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // redirect to url
+        // note, if another 1 is in the reversed url, this will break (e.g. /1/1/ ~> /decodedText/1/)
+        stopScan()
+        scanModal.toggle()
+        for (let i = 0; i < equipmentSelect.options.length; i++) {
+            if (equipmentSelect.options[i].value == decodedText) {
+                equipmentSelect.options.selectedIndex = i;
+            }
+        }
+    }
+
+    function onScanFailure(error) {
+        // do nothing
+    }
+
+    const startButton = document.getElementById("startScan")
+    const stopButton = document.getElementById("stopScan")
+    const closeButton = document.getElementById("closeScanModal")
+    const errorMessageEl = document.getElementById("errorMessage")
+    startButton.addEventListener("click", () => {
+        Html5Qrcode.getCameras().then(devices => {
+            if (devices && devices.length) {
+                var cameraId = devices[0].id
+                showScanScreen()
+                qrscanner.start(
+                    cameraId,
+                    {
+                        fps: 25,
+                        qrbox: { width: 250, height: 250 }
+                    },
+                    onScanSuccess,
+                    onScanFailure
+                ).catch((err) => {
+                    showStartScreen()
+                    errorMessageEl.textContent = "Error: Could not start QR scan"
+                })
+                console.log("hello")
+            }
+        }).catch(err => {
+            errorMessageEl.textContent = "Error: Could not get camera ID. When prompted, please allow this site to use your camera"
+        });
+    })
+
+    stopButton.addEventListener("click", stopScan)
+    closeButton.addEventListener("click", stopScan)
+</script>

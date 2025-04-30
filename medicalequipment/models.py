@@ -50,7 +50,7 @@ class Equipment(models.Model):
                              default="https://medicalequipment.s3.us-east-1.amazonaws.com/default-item.png")
 
     def __str__(self):
-        return f"{self.type.name} ({self.department.name}) - {self.location} - {self.clean_status}"
+        return f"{self.type.name} - {self.location.name} - {self.department.name}"
 
 class CleanStatus(models.Model):
      name = models.CharField(max_length=200, unique=True)
